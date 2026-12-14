@@ -65,7 +65,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 - 闸门：用户确认定稿。
 
 ### Step 8 高保真 + 双验收
-- 资产：SKILL.md 五层地图 + page-templates.md 骨架 + linear-tokens.md + tokens-mother.js；验收用 spec-breakdown.md §5-7（模式 C）+ acceptance.md（模式 E）。
+- 资产：SKILL.md 五层地图 + page-templates.md 骨架 + linear-tokens.md + tokens-mother.js；验收用 spec-acceptance.md §2-4（模式 C）+ acceptance.md（模式 E）。
 - 动作：线框结构映射骨架 → 风格档确认（默认 Stripe 基准，用户可改）→ tokens 落地 → check-style.mjs 拦截 → 双验收跑全量切片 TC。
 - 闸门：C + E 双 PASS → 交付。
 
