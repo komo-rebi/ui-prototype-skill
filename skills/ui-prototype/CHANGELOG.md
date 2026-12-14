@@ -4,6 +4,10 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改本地 → `node skills/sync-skill.mjs check` → `push` → pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.1.1（2026-12-14）
+- **拆解主从引用落定**：spec-breakdown.md 头部声明主从关系——拆解权威在 prd-workspace skill 能力五（AC/BR 追溯 + 覆盖率门禁），有 requirements/ 切片时模式 B 不启用；REQ-template.md 标注与 slice-template v1.0 结构同构
+- 两份拆解规范防漂移纪律入档：任一演进需同步另一份
+
 ## v2.1.0（2026-12-14）
 - **安装形态升级为 npm 包**（对齐 prd-workspace-my）：package.json + bin/cli.mjs（命令名 uip）；skills/sync-skill.mjs 移入 bin/ 并扩展
 - 支持 npx ui-prototype-my install / npm i -g + uip 命令；--target pi|claude 切换目标 agent，--dir 自定义目录

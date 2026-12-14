@@ -2,7 +2,10 @@
 
 > 触发：
 > - **主流程 Step 5/8**——切片已存在，直接消费本文件的模式 C 做验收（编排见 workflow.md）。
-> - 模式 B（拆解，**兑底**）——「拆解需求」「出验收点」「把规范拆成可验收子项」「生成 specs」。**输入已是 PRD workspace 原子切片时跳过模式 B**：切片即拆解产物，直接消费；本模式仅在无切片输入时兑底使用。
+> - 模式 B（拆解，**兑底**）——「拆解需求」「出验收点」「把规范拆成可验收子项」「生成 specs」。
+>
+> **主从关系（拆解能力归属）**：拆解权威在 **prd-workspace skill 能力五**（references/atomic-slice-spec.md + templates/slice-template.md，追溯到 PRD 的 AC/BR 编号，有 AC 覆盖率门禁与基线联动）。项目里已有 requirements/ 目录和切片（REQ-*.md 三段式）时，**直接消费切片，本模式 B 不启用**。本文件仅作无 prd-workspace 环境时的兑底副本，结构与 slice-template v1.0 同构；两份规范任一演进需同步另一份（防漂移）。
+>
 > - 模式 C（验收）——「检查这个页面是否符合规则」「按规范验收这个页面」「对照 REQ 打勾」。
 > 产物：模式 B → `specs/REQ-*.md`（原子切片 + BDD 用例）；模式 C → 《规则符合性验收报告》（逐条 Pass/Fail）。
 > 与 `references/acceptance.md` 的分工：acceptance 管视觉/几何/像素（UI 原型验收），本文件管**交互规则与文案的行为符合性**（规则验收）。两条验收互不替代，高保真交付建议双跑。

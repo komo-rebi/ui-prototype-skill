@@ -1,3 +1,5 @@
+<!-- 与 prd-workspace skill 的 slice-template v1.0 结构同构（三段式）。有 prd-workspace 环境时用 slice-template（含 AC/BR 追溯），本模板为无 PRD 体系时的兑底 -->
+
 # [REQ-序号] 子需求名称
 
 ## 1. 基础信息与上下文锚点
