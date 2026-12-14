@@ -85,6 +85,19 @@ if (cmd === 'check') {
     const skV = version().replace(/^v/, '')
     if (pkgV !== skV) bad.push(`package.json version(${pkgV}) 与 CHANGELOG 版本(${skV}) 不一致——发版前同步两处`)
   } catch { bad.push('package.json 读取失败或缺失') }
+  // 仓库内镜像一致性（.agents/.claude 是 skills add 的安装产物，必须与唯一编辑点 skills/ 内容一致；防改错目录漂移）
+  const norm = (s) => s.replace(/\r\n/g, '\n')
+  for (const m of ['.agents', '.claude']) {
+    const mDir = join(PKG_ROOT, m, 'skills', 'ui-prototype')
+    if (!existsSync(mDir)) continue
+    const srcFiles = walk(LOCAL), dstFiles = walk(mDir)
+    for (const f of srcFiles) if (!dstFiles.includes(f)) bad.push(`镜像 ${m} 缺文件 ${f}（唯一编辑点是 skills/，改完需镜像）`)
+    for (const f of dstFiles) if (!srcFiles.includes(f)) bad.push(`镜像 ${m} 多出文件 ${f}`)
+    for (const f of srcFiles) {
+      const d = join(mDir, f)
+      if (existsSync(d) && norm(readFileSync(join(LOCAL, f), 'utf-8')) !== norm(readFileSync(d, 'utf-8'))) bad.push(`镜像 ${m} 内容漂移 ${f}（唯一编辑点是 skills/，.agents/.claude 只能镜像不能直改）`)
+    }
+  }
   if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
   console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
 }

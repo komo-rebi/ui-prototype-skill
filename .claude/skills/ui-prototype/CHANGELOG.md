@@ -2,14 +2,20 @@
 
 > 本地开发版（唯一编辑点）：`Desktop/原型设计/skills/ui-prototype/`
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
-> 发版流程：改本地 → `node bin/cli.mjs check` → `push` → pi 新会话实测 → 满意收工 / `rollback`
+> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ `node bin/cli.mjs check`（含镜像一致性断言）→ 镜像到 .agents/（.claude 是它的 junction）→ `push` → pi 新会话实测 → 满意收工 / `rollback`
+
+## v2.2.1（2026-12-14）
+- **无切片两分支判定**（真实案例回灌）：无切片不再默认引导跑能力五。读 PRD 当前状态/等级/功能点数判分支——已基线且功能点 > 5 = 该拆没拆 → 引导；未基线 / ≤ 5 / L1 = 本来不拆 → 直接单工序（输入 PRD 模块 10 页面清单，A → D），线框回挂模块 10 随 PRD 评审。默认落位 PRD 工作区 `prototype/`（用户确认）
+- **找切片纪律**：切片只认用户显式目录与迭代目录 `specs/` 两处来源；禁止全工作区扫 `REQ-*`（命名撞车，旧体系同名文件冒充切片污染判断）
+- 修正 v2.2.0 后的目录漂移：v2.2.0 收尾改动误改在 .agents/ 产物目录（.claude/ 是它的 junction），未进唯一编辑点 skills/；本版同步回正，并把 `uip install` 路径的缺失一并补齐
+- `uip check` 新增镜像一致性断言：skills/ 与 .agents/ 内容漂移（去 CR 比）即失败并点名文件，防再次改错目录
+- CHANGELOG 头部发版命令修正为 `node bin/cli.mjs check`
 
 ## v2.2.0（2026-12-14）
 - **拆解能力移除**：模式 B（拆解）整段删除，spec-breakdown.md 重构为 **spec-acceptance.md**（纯切片消费 + 规则验收）；templates/REQ-template.md 删除
 - 拆解唯一权威归 prd-workspace skill 能力五（AC/BR 追溯 + 覆盖率门禁）；无切片输入时**不兑底**，引导用户先跑 prd-workspace 拆解
 - SKILL.md description 触发词移除「需求拆解/验收点」；工序地图删 B 行；workflow.md 降级表、orchestration.md 引用、cli.mjs check 清单同步
 - 单向依赖落定：ui-prototype 只消费切片与验收，不再保留拆解副本，无需防漂移同步
-- **找切片纪律**（无切片引导闭环）：切片只认两个来源——用户显式给的目录、迭代目录 `specs/`（`requirements/PRD-YYYY-NNN-*/specs/`）；无切片 = 一句话引导跑 prd-workspace 能力五，**禁止全工作区扫 `REQ-*`**（REQ-* 命名撞车，HB需求库/需求池等旧体系同名文件冒充切片污染判断）
 
 ## v2.1.1（2026-12-14）
 - **拆解主从引用落定**：spec-breakdown.md 头部声明主从关系——拆解权威在 prd-workspace skill 能力五（AC/BR 追溯 + 覆盖率门禁），有 requirements/ 切片时模式 B 不启用；REQ-template.md 标注与 slice-template v1.0 结构同构
