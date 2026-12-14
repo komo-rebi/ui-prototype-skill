@@ -1,8 +1,8 @@
 {
   "skills": {
     "ui-prototype": {
-      "commit": "a00008b355d47d98b63e313dc49ec62d7f3e82bc",
-      "computedHash": "9db8e95abe52d3cb97265a02aa802b87636c8dcafdd36183df07140a64689c9f",
+      "commit": "b165a88b651238b856e0a89418c4545e734699d8",
+      "computedHash": "0d7bfd9d9bc1e5c47ea219ea93f11ef371e354621aa035fcfe8971b979992f20",
       "skillPath": "skills/ui-prototype/SKILL.md",
       "source": "komo-rebi/ui-prototype-skill",
       "sourceType": "github"
