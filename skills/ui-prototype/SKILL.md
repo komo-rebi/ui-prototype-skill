@@ -1,6 +1,6 @@
 ---
 name: ui-prototype
-description: UI 原型工程方法论与 tokens 体系。用户提供需求分片/REQ 切片清单时，按 8 步主流程编排做原型（就绪判定→分组→多agent派发低保真→逐片核对→定稿→高保真）；做页面 demo/原型（列表页/详情页）、多风格档对比（Linear/Stripe/Notion/antd）、复刻某产品设计风格、维护 tokens.js 风格体系、页面验收与截图验证时使用。画低保真线框图/原型草图/页面布局示意时使用；用户说「检查这个页面是否符合规则」「按规范验收」「对照 REQ 打勾」时使用。涉及原型、风格档、tokens、设计规范、Linear 风格、复刻、列表页、详情页、线框、需求拆解、验收点、规则验收、验收报告、分片、批次派发时使用。
+description: UI 原型工程方法论与 tokens 体系。用户提供需求分片/REQ 切片清单时，按 8 步主流程编排做原型（就绪判定→分组→多agent派发低保真→逐片核对→定稿→高保真）；做页面 demo/原型（列表页/详情页）、多风格档对比（Linear/Stripe/Notion/antd）、复刻某产品设计风格、维护 tokens.js 风格体系、页面验收与截图验证时使用。画低保真线框图/原型草图/页面布局示意时使用；用户说「检查这个页面是否符合规则」「按规范验收」「对照 REQ 打勾」时使用。涉及原型、风格档、tokens、设计规范、Linear 风格、复刻、列表页、详情页、线框、规则验收、验收报告、分片、批次派发时使用。
 ---
 
 # UI 原型工程 · 操作手册
@@ -8,9 +8,9 @@ description: UI 原型工程方法论与 tokens 体系。用户提供需求分�
 **本 skill 自包含**：所有规范/参数/模板/脚本均内嵌在 skill 目录内（references/ + templates/ + scripts/），不依赖外部路径。
 
 参考工程（仅 provenance，非依赖）：本仓 `examples/prototype-ui5`（Vite + React + antd 6 单主库，模式 D 高保真实例），母本 tokens 快照收在 `assets/tokens-mother.js`——新工程复制它起步，演进后的活源码以目标项目 tokens.js 为准。
-全链路实例：本仓 `examples/list-page`（模式 A 线框 + B 拆解 45 REQ specs + 原型 demo，列表页首例）——新项目参照它的 spec 粒度与线框标注法。
+全链路实例：本仓 `examples/list-page`（线框 + 45 REQ specs + 原型 demo，列表页首例；拆解方法已迁至 prd-workspace skill）——新项目参照它的 spec 粒度与线框标注法。
 
-模式 B/C 的规则源默认用 `references/list-ux-rules.md`（ToB SaaS 通用交互规范）；项目自有规范可替换，规则源必须含强制级别语义。
+模式 C 的规则源默认用 `references/list-ux-rules.md`（ToB SaaS 通用交互规范）；项目自有规范可替换，规则源必须含强制级别语义。
 
 ## 〇·序、主流程与工序地图
 
@@ -24,19 +24,20 @@ Step 0 接收切片 → 1 就绪判定(readiness.md) → 2 缺口沟通循环(�
 → 5 汇总逐片核对 → 6 用户审核 → 7 定稿(口径变更回灌规则源) → 8 高保真+双验收
 ```
 
-每步有闸门，未过闸门不进下一步。**拆解不归本 skill**：有切片输入时跳过模式 B，仅无切片时兑底启用。
+每步有闸门，未过闸门不进下一步。**拆解不归本 skill**：无切片输入时不拆解，引导用户先跑 prd-workspace skill 能力五产出切片，本 skill 只消费。
 
 ### 工序地图（单工序直接触发时用）
 
 | 模式 | 触发词 | 手册 | 产物 |
 |---|---|---|---|
 | **A 低保真线框** | 画线框图 / 低保真 / 原型草图 / 布局示意 | `references/wireframe.md` | 灰度 HTML 线框 + 规范条款标注 + 截图 |
-| **B 规则拆解** | 拆解需求 / 出验收点 / 生成 specs | `references/spec-breakdown.md` | `specs/REQ-*.md`（原子切片 + BDD 用例）※兑底：已有切片输入时不启用 |
-| **C 规则验收** | 检查这个页面是否符合规则 / 按 spec 逐条打勾 | `references/spec-breakdown.md` §5-§7 | 《规则符合性验收报告》（逐条 Pass/Fail + 证据） |
+| **C 规则验收** | 检查这个页面是否符合规则 / 按 spec 逐条打勾 | `references/spec-acceptance.md` §2-§4 | 《规则符合性验收报告》（逐条 Pass/Fail + 证据） |
 | **D 高保真实现** | 做页面 / 原型工程 / 复刻风格 | 本文 §〇-§七（五层地图往下读） | 原型工程 |
 | **E UI 验收** | 验收原型 / 对齐检查 / 像素 diff | `references/acceptance.md` | 《UI 验收报告》（功能/几何/像素级） |
 
 模式 C 与 E 分工：C 管交互规则与文案的行为符合性（BDD 断言），E 管视觉/几何/像素——高保真交付双跑。
+
+**切片来源与拆解边界**：切片（REQ-*.md 三段式）一律由 prd-workspace skill 能力五产出。用户说「拆解需求 / 出验收点 / 生成 specs」时：**不自行拆解**，指引用户先跑 prd-workspace 拆解（有 AC/BR 追溯与覆盖率门禁），拿到切片后回本 skill 消费。
 
 ## 〇、五层地图（需求对号入座，规范逐层落位）
 

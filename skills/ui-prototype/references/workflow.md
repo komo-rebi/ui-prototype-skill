@@ -2,8 +2,8 @@
 
 > 定位：本 skill 的**流程权威定义**。输入 = 用户提供的原子切片清单（PRD workspace 产出，REQ-*.md 三段式）。
 > 触发：用户给切片目录/说「按这批分片做原型」「批量做原型」。
-> 与工序手册的关系：workflow 是流程层（怎么串），wireframe/spec-breakdown/acceptance/五层地图是工序层（单步怎么做）。每步只读当前步引用的资产，不整包加载。
-> 职责边界：**拆解不归本 skill**——切片由上游 PRD workspace 产出；无切片输入时才兜底启用模式 B（见 spec-breakdown.md）。
+> 与工序手册的关系：workflow 是流程层（怎么串），wireframe/spec-acceptance/acceptance/五层地图是工序层（单步怎么做）。每步只读当前步引用的资产，不整包加载。
+> 职责边界：**拆解不归本 skill**——切片由 prd-workspace skill 能力五产出；无切片输入时不兑底，引导用户先跑 prd-workspace 拆解，拿到切片再进本流程。
 
 ## 〇、流程总览
 
@@ -18,7 +18,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
              └─ 是 → Step 6 用户审核 → 意见统一改动
                   → Step 7 低保真定稿（口径变更回灌规则源）
                   → Step 8 高保真(五层地图+page-templates+linear-tokens)
-                       → 双验收：C(spec-breakdown §5-7) + E(acceptance.md) → 交付
+                       → 双验收：C(spec-acceptance §2-4) + E(acceptance.md) → 交付
 ```
 
 每步有**闸门**，未过闸门不进下一步。闸门分两类：主 agent 自检闸门（1/4/5/8）与用户确认闸门（2/3/6/7）。
@@ -73,7 +73,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 
 | 场景 | 走法 |
 |---|---|
-| 用户无切片，只有一个页面需求 | 不走主流程，直接工序地图选模式（通常 A → D → E）|
+| 用户无切片，只有一个页面需求 | 不走主流程；需要拆解时引导先跑 prd-workspace 能力五产出切片；单页面可不经切片直接工序地图选模式（通常 A → D → E）|
 | 用户已有线框，只要高保真 | 从 Step 8 进，先补跑模式 C 验收基线 |
 | 切片只有几片且单页面 | Step 3 可合并为单批次单 agent，其余闸门不减 |
 | 中途给新切片 | 追加片走 Step 1 → 归入新批次或既有批次（挂载不冲突时） |

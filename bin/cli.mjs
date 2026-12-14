@@ -70,7 +70,7 @@ if (cmd === 'check') {
   const sk = readFileSync(join(LOCAL, 'SKILL.md'), 'utf-8')
   if (!/^---\nname: ui-prototype\n/.test(sk)) bad.push('SKILL.md frontmatter 缺 name: ui-prototype')
   if (!/^description: .+/m.test(sk)) bad.push('SKILL.md frontmatter 缺 description')
-  for (const f of ['references/workflow.md', 'references/readiness.md', 'references/orchestration.md', 'references/linear-tokens.md', 'references/page-templates.md', 'references/list-ux-rules.md', 'references/acceptance.md', 'references/accept-snippets.md', 'references/wireframe.md', 'references/spec-breakdown.md', 'assets/tokens-mother.js', 'scripts/check-style.mjs', 'scripts/check-specs.mjs', 'templates/REQ-template.md', 'templates/wireframe-list.html', 'templates/batch-plan-template.md', 'templates/lofi-report-template.md']) {
+  for (const f of ['references/workflow.md', 'references/readiness.md', 'references/orchestration.md', 'references/linear-tokens.md', 'references/page-templates.md', 'references/list-ux-rules.md', 'references/acceptance.md', 'references/accept-snippets.md', 'references/wireframe.md', 'references/spec-acceptance.md', 'assets/tokens-mother.js', 'scripts/check-style.mjs', 'scripts/check-specs.mjs', 'templates/wireframe-list.html', 'templates/batch-plan-template.md', 'templates/lofi-report-template.md']) {
     if (!existsSync(join(LOCAL, f))) bad.push(`缺文件 ${f}`)
   }
   for (const f of walk(LOCAL)) {

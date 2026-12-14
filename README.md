@@ -44,8 +44,8 @@ cp -r ui-prototype-skill/skills/ui-prototype  ~/.pi/agent/skills/ui-prototype   
 │   └── ui-prototype/         # skill 本体（自包含，安装单位，唯一编辑点）
 │       ├── SKILL.md          # 操作手册（主流程图 + 工序地图 / 五层地图 / 硬规则 / 命令）
 │       ├── references/       # 流程层：workflow(8步编排) readiness(就绪标准) orchestration(分组派发核对)
-│       │                     # 工序层：wireframe / spec-breakdown / list-ux-rules / page-templates / linear-tokens / acceptance / accept-snippets
-│       ├── templates/        # batch-plan(待办清单) lofi-report(核对报告) REQ 模板 + 线框母版
+│       │                     # 工序层：wireframe / spec-acceptance / list-ux-rules / page-templates / linear-tokens / acceptance / accept-snippets
+│       ├── templates/        # batch-plan(待办清单) lofi-report(核对报告) + 线框母版
 │       ├── assets/           # tokens-mother.js（tokens 母本快照）
 │       ├── scripts/          # check-style.mjs + check-specs.mjs（机械检查）
 │       └── CHANGELOG.md      # 版本记录（仅开发仓，不进安装目录）
@@ -79,6 +79,6 @@ node bin/cli.mjs rollback  # 回滚目标到最近一次备份
 
 ## 触发方式
 
-装好后，在 agent 会话里提到「原型 / 风格档 / tokens / 列表页 / 详情页 / 线框 / 拆解需求 / 验收报告」等关键词即触发 `ui-prototype` 技能。
+装好后，在 agent 会话里提到「原型 / 风格档 / tokens / 列表页 / 详情页 / 线框 / 验收报告」等关键词即触发 `ui-prototype` 技能。需求拆解不归本 skill：说「拆解需求」请用 prd-workspace skill（能力五），拿到切片后回来做原型。
 
 版本号双处同步：`skills/ui-prototype/CHANGELOG.md` 顶部（skill 版本）与 `package.json` 的 `version`，check 会校验一致。
