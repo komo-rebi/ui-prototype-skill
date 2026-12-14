@@ -2,8 +2,9 @@
 
 > 定位：本 skill 的**流程权威定义**。输入 = 用户提供的原子切片清单（PRD workspace 产出，REQ-*.md 三段式）。
 > 触发：用户给切片目录/说「按这批分片做原型」「批量做原型」。
-> 与工序手册的关系：workflow 是流程层（怎么串），wireframe/spec-breakdown/acceptance/五层地图是工序层（单步怎么做）。每步只读当前步引用的资产，不整包加载。
-> 职责边界：**拆解不归本 skill**——切片由上游 PRD workspace 产出；无切片输入时才兜底启用模式 B（见 spec-breakdown.md）。
+> 与工序手册的关系：workflow 是流程层（怎么串），wireframe/spec-acceptance/acceptance/五层地图是工序层（单步怎么做）。每步只读当前步引用的资产，不整包加载。
+> 职责边界：**拆解不归本 skill**——切片由 prd-workspace skill 能力五产出；无切片输入时不兑底，引导用户先跑 prd-workspace 拆解，拿到切片再进本流程。
+> 找切片纪律：只认两个来源——用户显式给的切片目录、PRD 工作区迭代目录内 `specs/`（能力五固定产出位置，`requirements/PRD-YYYY-NNN-*/specs/`）。两处都没有 = 无切片，立即引导，**禁止全工作区 `find REQ-*`**（REQ-* 命名撞车，HB需求库/需求池等旧体系同名文件会冒充切片污染判断）。
 
 ## 〇、流程总览
 
@@ -18,7 +19,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
              └─ 是 → Step 6 用户审核 → 意见统一改动
                   → Step 7 低保真定稿（口径变更回灌规则源）
                   → Step 8 高保真(五层地图+page-templates+linear-tokens)
-                       → 双验收：C(spec-breakdown §5-7) + E(acceptance.md) → 交付
+                       → 双验收：C(spec-acceptance §2-4) + E(acceptance.md) → 交付
 ```
 
 每步有**闸门**，未过闸门不进下一步。闸门分两类：主 agent 自检闸门（1/4/5/8）与用户确认闸门（2/3/6/7）。
@@ -26,7 +27,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 ## 一、逐步定义
 
 ### Step 0 接收清点
-- 输入：切片目录路径。
+- 输入：切片目录路径。用户没给路径时按「找切片纪律」只查迭代目录 `specs/`，查不到即引导（见流程纪律 5），不扩大搜索范围。
 - 动作：ls 清点数量；按片 §1 识别全局规则片与页面归属；建任务索引（片号/页面/一句话摘要）。
 - 产物：分片清单摘要（N 片 = 页面片 X + 全局规则片 Y，覆盖 M 个页面）。
 
@@ -65,7 +66,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 - 闸门：用户确认定稿。
 
 ### Step 8 高保真 + 双验收
-- 资产：SKILL.md 五层地图 + page-templates.md 骨架 + linear-tokens.md + tokens-mother.js；验收用 spec-breakdown.md §5-7（模式 C）+ acceptance.md（模式 E）。
+- 资产：SKILL.md 五层地图 + page-templates.md 骨架 + linear-tokens.md + tokens-mother.js；验收用 spec-acceptance.md §2-4（模式 C）+ acceptance.md（模式 E）。
 - 动作：线框结构映射骨架 → 风格档确认（默认 Stripe 基准，用户可改）→ tokens 落地 → check-style.mjs 拦截 → 双验收跑全量切片 TC。
 - 闸门：C + E 双 PASS → 交付。
 
@@ -73,7 +74,7 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 
 | 场景 | 走法 |
 |---|---|
-| 用户无切片，只有一个页面需求 | 不走主流程，直接工序地图选模式（通常 A → D → E）|
+| 用户无切片，只有一个页面需求 | 不走主流程；需要拆解时引导先跑 prd-workspace 能力五产出切片；单页面可不经切片直接工序地图选模式（通常 A → D → E）|
 | 用户已有线框，只要高保真 | 从 Step 8 进，先补跑模式 C 验收基线 |
 | 切片只有几片且单页面 | Step 3 可合并为单批次单 agent，其余闸门不减 |
 | 中途给新切片 | 追加片走 Step 1 → 归入新批次或既有批次（挂载不冲突时） |
@@ -84,3 +85,4 @@ Step 0 接收清点 → Step 1 就绪判定(readiness.md)
 2. 每步产物落盘到项目 `reports/`，流程可中断续跑（靠报告文件恢复状态）。
 3. 任何一步发现上游切片矛盾 → 回 Step 2 澄清，不许 agent 自行解释口径。
 4. 长任务（>2 分钟）完成节点推送摘要（全局规则：Bark）。
+5. 无切片 = 引导不探测：标准引导话术「当前没有原子切片，请先跑 prd-workspace 能力五把 PRD 拆成切片，产出在迭代目录 specs/，完成后回来继续」。严禁为确认有无切片而全工作区扫描 REQ-*。

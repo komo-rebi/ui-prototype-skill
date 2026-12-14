@@ -2,7 +2,18 @@
 
 > 本地开发版（唯一编辑点）：`Desktop/原型设计/skills/ui-prototype/`
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
-> 发版流程：改本地 → `node skills/sync-skill.mjs check` → `push` → pi 新会话实测 → 满意收工 / `rollback`
+> 发版流程：改本地 → `node bin/cli.mjs check` → `push` → pi 新会话实测 → 满意收工 / `rollback`
+
+## v2.2.0（2026-12-14）
+- **拆解能力移除**：模式 B（拆解）整段删除，spec-breakdown.md 重构为 **spec-acceptance.md**（纯切片消费 + 规则验收）；templates/REQ-template.md 删除
+- 拆解唯一权威归 prd-workspace skill 能力五（AC/BR 追溯 + 覆盖率门禁）；无切片输入时**不兑底**，引导用户先跑 prd-workspace 拆解
+- SKILL.md description 触发词移除「需求拆解/验收点」；工序地图删 B 行；workflow.md 降级表、orchestration.md 引用、cli.mjs check 清单同步
+- 单向依赖落定：ui-prototype 只消费切片与验收，不再保留拆解副本，无需防漂移同步
+- **找切片纪律**（无切片引导闭环）：切片只认两个来源——用户显式给的目录、迭代目录 `specs/`（`requirements/PRD-YYYY-NNN-*/specs/`）；无切片 = 一句话引导跑 prd-workspace 能力五，**禁止全工作区扫 `REQ-*`**（REQ-* 命名撞车，HB需求库/需求池等旧体系同名文件冒充切片污染判断）
+
+## v2.1.1（2026-12-14）
+- **拆解主从引用落定**：spec-breakdown.md 头部声明主从关系——拆解权威在 prd-workspace skill 能力五（AC/BR 追溯 + 覆盖率门禁），有 requirements/ 切片时模式 B 不启用；REQ-template.md 标注与 slice-template v1.0 结构同构
+- 两份拆解规范防漂移纪律入档：任一演进需同步另一份
 
 ## v2.1.0（2026-12-14）
 - **安装形态升级为 npm 包**（对齐 prd-workspace-my）：package.json + bin/cli.mjs（命令名 uip）；skills/sync-skill.mjs 移入 bin/ 并扩展
