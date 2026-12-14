@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@mantine/core/styles.layer.css";
+
+/* ===== 统一 Design Tokens（tokens.js 的 CSS 侧镜像，供 shadcn/HeroUI/Mantine 变量层消费）===== */
+:root {
+  --app-font: -apple-system, 'SF Pro Text', 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --app-primary: #3b82f6;
+  --app-bg: #f5f6f8;
+  --app-card: #ffffff;
+  --app-border: #e4e7ec;
+  --app-text: #111827;
+  --app-text-2: #475467;
+  --app-text-3: #98a2b3;
+  --app-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+body { font-family: var(--app-font); }
+
+/* Mantine：底色/边框/文字对齐（阴影与圆角由 tokens.js 的 theme 提供） */
+:root {
+  --mantine-color-body: var(--app-bg);
+  --mantine-color-default-border: var(--app-border);
+  --mantine-color-text: var(--app-text);
+}
+
+/* HeroUI v3：default 主题变量覆盖（变量名实查自 @heroui/styles/dist/themes/default/variables.css） */
+:root {
+  --accent: #3b82f6;
+  --accent-foreground: #ffffff;
+  --background: #f5f6f8;
+  --foreground: #111827;
+  --surface: #ffffff;
+  --surface-secondary: #f5f6f8;
+  --surface-tertiary: #eef0f3;
+  --muted: #475467;
+  --border: #e4e7ec;
+  --separator: #e4e7ec;
+  --default: #f0f1f4;
+  --radius: 10px;
+}
+
+/* 各组件库页面的页面级容器风格（仅外壳，不算手搓组件）——底色由 SKINS 风格档（App 根 div）决定，这里透明 */
+.lib-stage {
+  min-height: 100vh;
+  padding: 24px 16px 60px;
+  background: transparent;
+}
+.lib-stage.fb { background: transparent; }   /* antd / shadcn / MUI */
+.lib-stage.mantine { background: transparent; }
+.lib-stage.heroui { background: transparent; }

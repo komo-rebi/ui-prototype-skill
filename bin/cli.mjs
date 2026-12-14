@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// ui-prototype skill CLI（bin/cli.mjs）
+// npm 包安装入口：`npx ui-prototype-my install` 把 skills/ui-prototype/ 装到 agent 技能目录
+//
+// 用法：
+//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致）
+//   node bin/cli.mjs status   [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异文件
+//   node bin/cli.mjs install  [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（版本号取自 CHANGELOG.md 顶部）
+//   node bin/cli.mjs rollback [--target pi|claude] [--dir <目录>]   回滚目标到最近一次备份
+//
+// 流程：改 skills/ui-prototype/ → check → install → pi/claude 新会话实测 → 满意收工 / 不满意 rollback
+import { copyFileSync, mkdirSync, existsSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+
+const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const LOCAL = join(PKG_ROOT, 'skills', 'ui-prototype')
+const HOME = process.env.USERPROFILE || process.env.HOME
+
+// 安装目标映射（--target；自定义目录用 --dir）
+const TARGETS = {
+  pi: join(HOME, '.pi', 'agent', 'skills', 'ui-prototype'),
+  claude: join(HOME, '.claude', 'skills', 'ui-prototype'),
+}
+const readArg = (argv, flag) => {
+  const i = argv.indexOf(flag)
+  return i > -1 && argv[i + 1] ? argv[i + 1] : null
+}
+const resolveTarget = (argv) => {
+  const dir = readArg(argv, '--dir')
+  if (dir) return { dst: dir, name: `自定义目录(${dir})` }
+  const t = readArg(argv, '--target') || 'pi'
+  return { dst: TARGETS[t], name: `target=${t}` }
+}
+const BACKUP_OF = (dst) => join(dirname(dst), '.skill-backups', 'ui-prototype')
+
+const version = () => (readFileSync(join(LOCAL, 'CHANGELOG.md'), 'utf-8').match(/^## (v[\d.]+)/m) || [, '未知版本'])[1]
+
+const walk = (dir, base = '') => {
+  const out = []
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    if (f.name === 'CHANGELOG.md' || f.name.startsWith('.')) continue
+    const rel = base ? base + '/' + f.name : f.name
+    if (f.isDirectory()) out.push(...walk(join(dir, f.name), rel))
+    else out.push(rel)
+  }
+  return out
+}
+const md5 = (p) => createHash('md5').update(readFileSync(p)).digest('hex').slice(0, 8)
+
+const copyDir = (src, dest) => { // 不用 cpSync：实测在本环境（中文路径）静默崩溃，逐文件复制稳定
+  mkdirSync(dest, { recursive: true })
+  for (const f of readdirSync(src, { withFileTypes: true })) {
+    const s = join(src, f.name), d = join(dest, f.name)
+    if (f.isDirectory()) copyDir(s, d)
+    else copyFileSync(s, d)
+  }
+}
+
+// ---------- 命令行解析 ----------
+const argvFull = process.argv.slice(2)
+const cmd = argvFull[0]
+const argv = argvFull.slice(1)
+
+// ---------- check ----------
+if (cmd === 'check') {
+  const bad = []
+  const sk = readFileSync(join(LOCAL, 'SKILL.md'), 'utf-8')
+  if (!/^---\nname: ui-prototype\n/.test(sk)) bad.push('SKILL.md frontmatter 缺 name: ui-prototype')
+  if (!/^description: .+/m.test(sk)) bad.push('SKILL.md frontmatter 缺 description')
+  for (const f of ['references/workflow.md', 'references/readiness.md', 'references/orchestration.md', 'references/linear-tokens.md', 'references/page-templates.md', 'references/list-ux-rules.md', 'references/acceptance.md', 'references/accept-snippets.md', 'references/wireframe.md', 'references/spec-breakdown.md', 'assets/tokens-mother.js', 'scripts/check-style.mjs', 'scripts/check-specs.mjs', 'templates/REQ-template.md', 'templates/wireframe-list.html', 'templates/batch-plan-template.md', 'templates/lofi-report-template.md']) {
+    if (!existsSync(join(LOCAL, f))) bad.push(`缺文件 ${f}`)
+  }
+  for (const f of walk(LOCAL)) {
+    const src = readFileSync(join(LOCAL, f), 'utf-8')
+    if (src.includes('主页详情页\\') && !/provenance|存档|收编/.test(src)) bad.push(`${f} 含未标注的外部路径依赖`)
+  }
+  try { execSync(`node --check "${join(LOCAL, 'scripts/check-style.mjs')}"`, { stdio: 'pipe' }) } catch { bad.push('scripts/check-style.mjs 语法错误') }
+  try { execSync(`node --check "${join(LOCAL, 'scripts/check-specs.mjs')}"`, { stdio: 'pipe' }) } catch { bad.push('scripts/check-specs.mjs 语法错误') }
+  // npm 包版本与 skill 版本一致性（发版纪律：两处同步改）
+  try {
+    const pkgV = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf-8')).version
+    const skV = version().replace(/^v/, '')
+    if (pkgV !== skV) bad.push(`package.json version(${pkgV}) 与 CHANGELOG 版本(${skV}) 不一致——发版前同步两处`)
+  } catch { bad.push('package.json 读取失败或缺失') }
+  if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
+  console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
+}
+
+// ---------- status ----------
+else if (cmd === 'status') {
+  const t = resolveTarget(argv), GLOBAL = t.dst, BACKUP = BACKUP_OF(GLOBAL)
+  const lf = walk(LOCAL), gf = existsSync(GLOBAL) ? walk(GLOBAL) : []
+  const onlyLocal = lf.filter(f => !gf.includes(f)), onlyGlobal = gf.filter(f => !lf.includes(f))
+  const diff = lf.filter(f => gf.includes(f) && md5(join(LOCAL, f)) !== md5(join(GLOBAL, f)))
+  console.log(`安装源版本 ${version()}｜目标[${t.name}] ${existsSync(GLOBAL) ? '已安装' : '未安装'}｜备份目录 ${BACKUP}`)
+  if (onlyLocal.length) console.log('仅安装源：', onlyLocal.join(', '))
+  if (onlyGlobal.length) console.log('仅目标：', onlyGlobal.join(', '))
+  if (diff.length) console.log('内容不同：', diff.join(', '))
+  if (!onlyLocal.length && !onlyGlobal.length && !diff.length) console.log('✅ 安装源与目标一致')
+}
+
+// ---------- install（原 push） ----------
+else if (cmd === 'install' || cmd === 'push') {
+  const t = resolveTarget(argv), GLOBAL = t.dst, BACKUP = BACKUP_OF(GLOBAL)
+  if (!GLOBAL) { console.error('❌ 未知安装目标（支持：' + Object.keys(TARGETS).join('、') + '，或用 --dir 指定目录）'); process.exit(1) }
+  if (!existsSync(LOCAL)) { console.error('❌ 安装源不存在：' + LOCAL); process.exit(1) }
+  if (existsSync(GLOBAL)) {
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+    mkdirSync(join(BACKUP, stamp), { recursive: true })
+    copyDir(GLOBAL, join(BACKUP, stamp))
+    console.log(`已备份目标旧版 → ${join(BACKUP, stamp)}`)
+  }
+  rmSync(GLOBAL, { recursive: true, force: true })  // 镜像语义：整删重建，安装源没有的旧残留一律清掉
+  copyDir(LOCAL, GLOBAL)
+  rmSync(join(GLOBAL, 'CHANGELOG.md'), { force: true })  // 开发仓元数据不进安装目录（官方约定：安装目录只含 skill 本体）
+  console.log(`✅ 已安装 ${version()} → [${t.name}]（${GLOBAL}）`)
+  console.log('下一步：agent 新会话实测（说「按这批分片做原型」「做个列表页原型」等触发）；不满意 → rollback')
+}
+
+// ---------- rollback ----------
+else if (cmd === 'rollback') {
+  const t = resolveTarget(argv), GLOBAL = t.dst, BACKUP = BACKUP_OF(GLOBAL)
+  if (!existsSync(BACKUP)) { console.error('❌ 无备份可回滚'); process.exit(1) }
+  const stamps = readdirSync(BACKUP).filter(d => statSync(join(BACKUP, d)).isDirectory()).sort()
+  const last = stamps.at(-1)
+  if (!last) { console.error('❌ 无备份可回滚'); process.exit(1) }
+  copyDir(join(BACKUP, last), GLOBAL)
+  console.log(`✅ 已回滚 [${t.name}] ← 备份 ${last}`)
+}
+
+// ---------- help ----------
+else if (cmd === 'help' || cmd === '--help' || cmd === '-h' || cmd === undefined) {
+  console.log(`ui-prototype skill CLI（命令名 uip）
+
+用法：
+  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致）
+  uip status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标
+  uip install [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（默认 pi）
+  uip rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份
+
+npx 用法（发布后）：npx ui-prototype-my install
+本地开发：node bin/cli.mjs <命令>；安装源 = 本仓 skills/ui-prototype/（唯一编辑点）`)
+}
+
+else console.log(`未知命令：${cmd}（运行 uip help 查看用法）`)

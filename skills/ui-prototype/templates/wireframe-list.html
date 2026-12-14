@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>低保真线框图 · 列表页</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #E8E8E8;
+    color: #666;
+    padding: 24px 0;
+  }
+  /* ===== 低保真基调：只允许灰阶 ===== */
+  .canvas {
+    width: 1366px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border: 2px solid #AAA;
+  }
+  .ph { background: #F2F2F2; border: 1px solid #CFCFCF; }        /* 占位块 */
+  .line { height: 8px; background: #D8D8D8; border-radius: 2px; } /* 占位文本线 */
+  .line.short { width: 60px; }
+  .line.mid   { width: 110px; }
+  .link-line { height: 8px; background: #9BB8D9; border-radius: 2px; } /* 链接色占位 */
+  .note {
+    font-size: 11px; color: #C0392B; line-height: 1.4;
+  }
+  .tag {
+    display: inline-block;
+    min-width: 16px; height: 16px; line-height: 16px;
+    background: #C0392B; color: #FFF; font-size: 10px;
+    text-align: center; border-radius: 8px;
+    vertical-align: middle;
+  }
+
+  /* ===== 顶部 ===== */
+  .topbar {
+    height: 44px; border-bottom: 1px solid #CFCFCF;
+    display: flex; align-items: center; gap: 16px; padding: 0 20px;
+  }
+  .breadcrumb { font-size: 12px; color: #999; }
+  .breadcrumb b { color: #666; }
+
+  /* ===== 主体两栏 ===== */
+  .main { display: flex; min-height: 560px; }
+
+  /* 左侧分组 */
+  .sidebar {
+    width: 168px; border-right: 1px solid #CFCFCF; padding: 14px 10px;
+    flex-shrink: 0;
+  }
+  .side-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+  .side-switch .ph { padding: 4px 10px; font-size: 11px; color: #888; }
+  .side-switch .ph.on { background: #DDD; font-weight: bold; color: #555; }
+  .group-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; margin-bottom: 4px; font-size: 12px; color: #666;
+    border-radius: 3px;
+  }
+  .group-item.on { background: #E4E4E4; font-weight: bold; color: #444; }
+  .group-item .cnt { font-size: 11px; color: #999; }
+
+  /* 右侧内容 */
+  .content { flex: 1; padding: 14px 20px; }
+  .page-title { font-size: 16px; font-weight: bold; color: #444; margin-bottom: 12px; }
+
+  /* 状态计数卡 */
+  .stat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .stat-card {
+    flex: 1; border: 1px solid #CFCFCF; border-radius: 4px;
+    padding: 10px 14px; background: #FAFAFA;
+  }
+  .stat-card.on { background: #E4E4E4; border-color: #999; }
+  .stat-card .lbl { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .stat-card .num { font-size: 18px; font-weight: bold; color: #555; }
+
+  /* 筛选区 */
+  .filter-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .search-box {
+    width: 240px; height: 30px; background: #FFF;
+    border: 1px solid #CFCFCF; border-radius: 3px;
+    display: flex; align-items: center; padding: 0 8px;
+    font-size: 11px; color: #AAA;
+  }
+  .select-box {
+    height: 30px; background: #FFF; border: 1px solid #CFCFCF; border-radius: 3px;
+    display: flex; align-items: center; gap: 8px; padding: 0 8px;
+    font-size: 11px; color: #999;
+  }
+  .caret { font-size: 9px; color: #AAA; }
+  .btn {
+    height: 30px; padding: 0 14px; border-radius: 3px; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-primary { background: #C8C8C8; border: 1px solid #999; color: #333; font-weight: bold; }
+  .btn-default { background: #FFF; border: 1px solid #CFCFCF; color: #777; }
+  .btn-text { background: none; border: none; color: #888; padding: 0 6px; }
+
+  /* 已选条件 chip */
+  .chip-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; min-height: 22px; }
+  .chip {
+    background: #EFEFEF; border: 1px solid #D5D5D5; border-radius: 10px;
+    font-size: 11px; color: #777; padding: 2px 10px;
+  }
+  .chip b { color: #999; font-weight: normal; margin-right: 4px; }
+  .chip .x { color: #999; margin-left: 6px; }
+  .chip-clear { font-size: 11px; color: #888; }
+
+  /* 操作按钮区 */
+  .action-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .batch-tip { font-size: 11px; color: #AAA; margin-left: 10px; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td {
+    border-bottom: 1px solid #E4E4E4;
+    padding: 9px 8px; text-align: left; color: #777;
+    white-space: nowrap;
+  }
+  th { background: #F5F5F5; color: #666; font-weight: bold; font-size: 11px; }
+  .cell-sub { font-size: 10px; color: #AAA; margin-top: 3px; }
+  .avatar {
+    width: 22px; height: 22px; background: #DDD; border: 1px solid #C0C0C0;
+    border-radius: 3px; display: inline-block; vertical-align: middle;
+    margin-right: 6px; flex-shrink: 0;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 8px; border-radius: 9px; font-size: 11px;
+    background: #EEE; border: 1px solid #CCC; color: #666;
+  }
+  .dash { color: #BBB; }
+  .op-link { color: #7A93B5; text-decoration: underline; text-underline-offset: 2px; }
+  .id-cell { color: #7A93B5; }
+  .row-hover { background: #F7F7F7; }
+  .ellipsis { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* 分页 */
+  .pager {
+    display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+    padding: 12px 0 4px; font-size: 12px; color: #888;
+  }
+  .pg-box { border: 1px solid #CFCFCF; border-radius: 3px; padding: 3px 8px; background: #FFF; }
+  .pg-box.on { background: #DDD; color: #444; }
+
+  /* 标注条 */
+  .anno-strip {
+    border-top: 2px dashed #C0392B;
+    padding: 14px 20px 18px; background: #FBF4F2;
+  }
+  .anno-strip h3 { font-size: 13px; color: #8E2A20; margin-bottom: 8px; }
+  .anno-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+  .anno-grid .note { font-size: 11px; }
+
+  .legend { text-align: center; font-size: 11px; color: #AAA; padding: 10px 0 14px; }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+
+  <!-- 顶部 -->
+  <div class="topbar">
+    <div class="line short"></div>
+    <div class="breadcrumb">首页 / 应用管理 / <b>接入应用列表</b></div>
+    <span class="tag" style="margin-left:6px">0</span>
+  </div>
+
+  <div class="main">
+
+    <!-- 2.1 左侧分组（可选模块） -->
+    <div class="sidebar">
+      <div class="side-switch">
+        <div class="ph on">业务线</div>
+        <div class="ph">平台</div>
+        <span class="tag">1</span>
+      </div>
+      <div class="group-item on"><span>全部</span><span class="cnt">128</span></div>
+      <div class="group-item"><span>业务线 A</span><span class="cnt">52</span></div>
+      <div class="group-item"><span>业务线 B</span><span class="cnt">36</span></div>
+      <div class="group-item"><span>业务线 C</span><span class="cnt">40</span></div>
+      <div style="margin-top:8px" class="note">每组计数=页面筛选+TAB+该分组条件</div>
+    </div>
+
+    <div class="content">
+
+      <div class="page-title">接入应用列表</div>
+
+      <!-- 2.2 顶部统计条 -->
+      <div class="stat-row">
+        <div class="stat-card on"><div class="lbl">全部</div><div class="num">128</div></div>
+        <div class="stat-card"><div class="lbl">运行中</div><div class="num">86</div></div>
+        <div class="stat-card"><div class="lbl">已停止</div><div class="num">24</div></div>
+        <div class="stat-card"><div class="lbl">异常</div><div class="num">10</div></div>
+        <div class="stat-card"><div class="lbl">处理中 ⟳</div><div class="num">8</div></div>
+        <span class="tag" style="align-self:center">2</span>
+      </div>
+
+      <!-- 2.4 筛选区 -->
+      <div class="filter-row">
+        <div class="search-box">输入应用名称 / ID 搜索</div>
+        <div class="select-box">负责人 <span class="caret">▾</span></div>
+        <div class="select-box">近 7 天 <span class="caret">▾</span></div>
+        <div class="btn btn-default">查 询</div>
+        <div class="btn btn-default">重 置</div>
+        <div class="btn btn-text">更多筛选 ▾</div>
+        <span class="tag">3</span>
+      </div>
+
+      <!-- 已选条件 chip -->
+      <div class="chip-row">
+        <span class="note" style="color:#999">已选条件：</span>
+        <span class="chip"><b>关键词</b>支付网关 <span class="x">×</span></span>
+        <span class="chip"><b>状态</b>运行中 <span class="x">×</span></span>
+        <span class="chip"><b>时间</b>近 7 天 <span class="x">×</span></span>
+        <span class="chip-clear">清空筛选</span>
+        <span class="tag">4</span>
+      </div>
+
+      <!-- 2.5 操作按钮区 -->
+      <div class="action-row">
+        <div class="btn btn-primary">＋ 新增接入</div>
+        <div class="btn btn-default">导入</div>
+        <div class="btn btn-default">导出</div>
+        <span class="batch-tip">[批量模式开启后出现：批量启停 / 批量删除]</span>
+        <span class="tag">5</span>
+      </div>
+
+      <!-- 2.6 列表区 -->
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px">☐</th>
+            <th style="width:130px">应用 ID ⧉ <span class="tag">6</span></th>
+            <th>应用</th>
+            <th style="width:120px">所属租户 / 成员</th>
+            <th style="width:110px">关联网关 <span class="tag">7</span></th>
+            <th style="width:110px">状态 <span class="tag">8</span></th>
+            <th style="width:130px">最近活跃 ▼ <span class="tag">9</span></th>
+            <th style="width:120px">操作 <span class="tag">10</span></th>
+            <th style="width:36px">⚙</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-hover">
+            <td>☐</td>
+            <td class="id-cell">APP-20261201-001</td>
+            <td><span class="avatar"></span><span class="link-line" style="display:inline-block;width:64px"></span>
+              <div class="cell-sub ellipsis">交易中台 · 支付核心</div></td>
+            <td>租户 A · 张三</td>
+            <td class="op-link">GW-PROD-01</td>
+            <td><span class="badge">● 运行中</span></td>
+            <td>2026-12-14 10:32</td>
+            <td><span class="op-link">详情</span>&nbsp; 更多▾</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>☐</td>
+            <td class="id-cell">APP-20261202-014</td>
+            <td><span class="avatar"></span><span class="link-line" style="display:inline-block;width:52px"></span>
+              <div class="cell-sub ellipsis">用户平台 · 会员中心</div></td>
+            <td>租户 A · 李四</td>
+            <td class="dash">--</td>
+            <td><span class="badge">处理中 ⟳</span></td>
+            <td>2026-12-14 09:15</td>
+            <td><span class="op-link">详情</span>&nbsp; 更多▾</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>☐</td>
+            <td class="id-cell">APP-20261205-003</td>
+            <td><span class="avatar"></span><span class="link-line" style="display:inline-block;width:58px"></span>
+              <div class="cell-sub ellipsis">数据平台 · 报表服务</div></td>
+            <td>租户 B · 王五</td>
+            <td class="op-link">GW-PROD-02</td>
+            <td><span class="badge">⏰ 待执行 09:00</span></td>
+            <td>2026-12-13 18:40</td>
+            <td><span class="op-link">详情</span>&nbsp; 更多▾</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>☐</td>
+            <td class="id-cell">APP-20261210-007</td>
+            <td><span class="avatar"></span><span class="link-line" style="display:inline-block;width:44px"></span>
+              <div class="cell-sub ellipsis">消息推送 · 长连接</div></td>
+            <td>租户 B · 赵六</td>
+            <td><span style="color:#999">未绑定</span></td>
+            <td><span class="badge">■ 已停止</span></td>
+            <td>2026-12-12 11:05</td>
+            <td><span class="op-link">详情</span>&nbsp; 更多▾</td>
+            <td></td>
+          </tr>
+          <tr><td colspan="9" style="text-align:center;color:#CCC;padding:14px">… 共 12 行以上（1366×768 可视 ≥12 行）…</td></tr>
+        </tbody>
+      </table>
+      <span class="tag">11</span>
+
+      <!-- 分页 -->
+      <div class="pager">
+        共 128 条
+        <span class="pg-box on">20</span><span class="pg-box">50</span><span class="pg-box">100</span> 条/页
+        <span>◀</span>
+        <span class="pg-box on">1</span><span class="pg-box">2</span><span class="pg-box">3</span>
+        <span>…</span><span class="pg-box">7</span>
+        <span>▶</span>
+        跳至 <span class="pg-box">__</span> 页
+        <span class="tag">12</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 标注图例 -->
+  <div class="anno-strip">
+    <h3>标注图例（对应《列表页面设计规范》）</h3>
+    <div class="anno-grid">
+      <div class="note"><span class="tag">0</span> 面包屑常驻，当前层级加粗。</div>
+      <div class="note"><span class="tag">1</span> §2.1 左侧分组可多类型切换；非必须，默认选中「全部」。</div>
+      <div class="note"><span class="tag">2</span> §2.2 状态计数卡，任意时刻仅一张选中；「处理中」带动态标识 ⟳。</div>
+      <div class="note"><span class="tag">3</span> §3 常驻搜索一行；时间类默认四档快速选项；「更多筛选」展开高级搜索。</div>
+      <div class="note"><span class="tag">4</span> 已选条件 chip 可单独移除；含「清空筛选」。</div>
+      <div class="note"><span class="tag">5</span> §2.5 普通操作常驻；批量按钮仅批量模式开启后出现。</div>
+      <div class="note"><span class="tag">6</span> §4.4 主列=资源 ID，常驻链接色，支持复制（⧉），点击跳详情。</div>
+      <div class="note"><span class="tag">7</span> §4.4 关联对象列：有关联可点击；无关联显「--」或「未绑定」引导文案。</div>
+      <div class="note"><span class="tag">8</span> §4.6 状态徽标：处理中带 ⟳，已排程带 ⏰+计划时间。</div>
+      <div class="note"><span class="tag">9</span> §4.1 列头三态排序（升→降→默认）；创建/活跃时间默认倒序。</div>
+      <div class="note"><span class="tag">10</span> §4.5 行内最多 3 个按钮：「详情」必须平铺；危险/低频项收进「更多▾」红字置底。</div>
+      <div class="note"><span class="tag">11</span> §4.4 行 hover 明暗变化；主列+操作列冻结；≥8 列必须提供列设置 ⚙；空值统一「--」。</div>
+      <div class="note"><span class="tag">12</span> §4.2 分页 20/50/100 三档，支持跳页；切页保持已选筛选；条件变更页码回 1。</div>
+    </div>
+  </div>
+
+  <div class="legend">低保真线框图 · 灰度占位示意，不代表最终视觉样式 · 画布 1366px（最小适配分辨率）</div>
+
+</div>
+
+</body>
+</html>

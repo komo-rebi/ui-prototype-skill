@@ -1,0 +1,125 @@
+---
+name: ui-prototype
+description: UI 原型工程方法论与 tokens 体系。用户提供需求分片/REQ 切片清单时，按 8 步主流程编排做原型（就绪判定→分组→多agent派发低保真→逐片核对→定稿→高保真）；做页面 demo/原型（列表页/详情页）、多风格档对比（Linear/Stripe/Notion/antd）、复刻某产品设计风格、维护 tokens.js 风格体系、页面验收与截图验证时使用。画低保真线框图/原型草图/页面布局示意时使用；用户说「检查这个页面是否符合规则」「按规范验收」「对照 REQ 打勾」时使用。涉及原型、风格档、tokens、设计规范、Linear 风格、复刻、列表页、详情页、线框、需求拆解、验收点、规则验收、验收报告、分片、批次派发时使用。
+---
+
+# UI 原型工程 · 操作手册
+
+**本 skill 自包含**：所有规范/参数/模板/脚本均内嵌在 skill 目录内（references/ + templates/ + scripts/），不依赖外部路径。
+
+参考工程（仅 provenance，非依赖）：本仓 `examples/prototype-ui5`（Vite + React + antd 6 单主库，模式 D 高保真实例），母本 tokens 快照收在 `assets/tokens-mother.js`——新工程复制它起步，演进后的活源码以目标项目 tokens.js 为准。
+全链路实例：本仓 `examples/list-page`（模式 A 线框 + B 拆解 45 REQ specs + 原型 demo，列表页首例）——新项目参照它的 spec 粒度与线框标注法。
+
+模式 B/C 的规则源默认用 `references/list-ux-rules.md`（ToB SaaS 通用交互规范）；项目自有规范可替换，规则源必须含强制级别语义。
+
+## 〇·序、主流程与工序地图
+
+### 主流程（默认，输入 = 原子切片清单）
+
+用户提供一批需求分片（PRD workspace 原子切片 REQ-*.md）时，走 **8 步编排主流程**——权威定义见 `references/workflow.md`：
+
+```
+Step 0 接收切片 → 1 就绪判定(readiness.md) → 2 缺口沟通循环(不达标时)
+→ 3 分组排序+待办清单(orchestration.md) → 4 派发低保真(≤4 agent, wireframe.md)
+→ 5 汇总逐片核对 → 6 用户审核 → 7 定稿(口径变更回灌规则源) → 8 高保真+双验收
+```
+
+每步有闸门，未过闸门不进下一步。**拆解不归本 skill**：有切片输入时跳过模式 B，仅无切片时兑底启用。
+
+### 工序地图（单工序直接触发时用）
+
+| 模式 | 触发词 | 手册 | 产物 |
+|---|---|---|---|
+| **A 低保真线框** | 画线框图 / 低保真 / 原型草图 / 布局示意 | `references/wireframe.md` | 灰度 HTML 线框 + 规范条款标注 + 截图 |
+| **B 规则拆解** | 拆解需求 / 出验收点 / 生成 specs | `references/spec-breakdown.md` | `specs/REQ-*.md`（原子切片 + BDD 用例）※兑底：已有切片输入时不启用 |
+| **C 规则验收** | 检查这个页面是否符合规则 / 按 spec 逐条打勾 | `references/spec-breakdown.md` §5-§7 | 《规则符合性验收报告》（逐条 Pass/Fail + 证据） |
+| **D 高保真实现** | 做页面 / 原型工程 / 复刻风格 | 本文 §〇-§七（五层地图往下读） | 原型工程 |
+| **E UI 验收** | 验收原型 / 对齐检查 / 像素 diff | `references/acceptance.md` | 《UI 验收报告》（功能/几何/像素级） |
+
+模式 C 与 E 分工：C 管交互规则与文案的行为符合性（BDD 断言），E 管视觉/几何/像素——高保真交付双跑。
+
+## 〇、五层地图（需求对号入座，规范逐层落位）
+
+一张页面 = 五层各司其职。接到需求先判断属于哪层，再查对应规范：
+
+| 层 | 是什么 | 本 skill 落位 | 覆盖 |
+|---|---|---|---|
+| ① 内容层 | 信息本身：字段/文案/mock 数据 | `references/page-templates.md` 各骨架的字段清单 + 数据分离原则 | ✅ |
+| ② 结构层 | 语义+布局：分栏/优先级/导航层级 | `references/page-templates.md` 三类骨架 + 框架布局 | ✅ |
+| ③ 样式层 | Design Tokens：颜色/字排印/间距/圆角/阴影 | SKINS 体系 + `linear-tokens.md` 五档参数表 + `assets/tokens-mother.js` 快照 + check-style.mjs | ✅✅ 最深 |
+| ④ 组件层 | 行为（antd 内置）+ 形态（SKINS 第 4 层差异） | SKINS 第 4 层 + 组件选型按 antd 默认；形态/结构创新（玻璃拟态/Bento）= 层 3/4 备选 | ✅ 创新备选 |
+| ⑤ 体验层 | UX：反馈及时/步数最少/容错——贯穿②③④ | `page-templates.md` 尾部「UX 规范」节 + `list-ux-rules.md` 交互行为规则（空值/空态/批量/确认/文案口径） | ✅ |
+
+「好看是纪律，丑是失序」：纪律的代码化 = check-style.mjs；「新颖靠形态冒险+结构重组」：属创新范畴，默认不启用（保持克制的五档基线），需新风格时走新档位 checklist。
+
+## 一、核心体系：单主库 + 风格档（四层差异）
+
+**不引入多 UI 库对比**（MUI/Mantine/HeroUI 已清理）——一个 antd 主库 + `SKINS` 风格档，档间差异覆盖**四层**才有可感知区别：
+
+| 层 | 字段 | 说明 |
+|---|---|---|
+| 1 色彩 | `ui.*` 全套 + antd token 色系 | 底色阶梯/边框/文字阶/渐变 |
+| 2 字排印 | `typo: { ls, titleW, strongW, bodyW, lh }` | 可变字重 510/590/680、正负字距、行高 |
+| 3 密度 | `densityTweak: { controlHeight, tableFontSize, cellPad, cardPadding, blockGap }` | 控件高/表格字号/单元格内边距/卡片内边距/块间距 |
+| 4 组件形态 | antd `components.{Card,Table,Tabs,Tag,Button,Statistic}` | 圆角/阴影/边框透明度/按钮形态（如胶囊 999px） |
+
+只换第 1 层 = 用户看不出区别（实测结论：简单页面撑不起差异，要拿复杂业务页——表格+徽标+进度条+树+消息流——验证档间差异）。
+
+## 二、tokens.js 结构速查
+
+```js
+SKINS[key] = { key, label, dark, desc, typo, densityTweak, antd: {algorithm, token, components}, ui }
+SKIN_ORDER = ['linear', 'linearLight', 'stripe', 'notion', 'classic']   // 顶栏渲染顺序
+```
+
+- `ui` 固定 32 字段（pageBg/pageText/headerBg/headerBorder/headerTitle/headerDim/headerChipBg/headerChipFg/headerChipActiveBg/headerChipActiveFg/headerPageActiveBg/headerPageActiveFg/footerBg/footerFg/footerStrong/avatarRing/coverHeroFg/coverPlaceholder/gridTileBg/videoBadgeBg/videoBadgeFg/gradHero/gradCover1/gradCover2/panelBg/panelBorder/dashBorder/primaryText/primaryLight/primaryBorder/textSecondary/textMuted）——**新增档位必须齐 32 字段**
+- `SEMANTIC` = `{ success|warning|danger|info: { base, bg } }`（无 main/light/chip 键，别编造）
+- `makeStatusSet(dark)` 生成各档状态徽标色；`DENSITY = { content, ops }` 两套密度（内容页松/运营页紧：容器 1100 vs 1440、圆角 16 vs 8、控件 36 vs 32）
+- 工程约束导出：`EASING`（4 条缓动）、`DURATION`（0.1s/0.25s）、`LAYER`（z-index 8 层预分配）、`SURFACE`（dark/light 四级表面阶梯）
+- App.jsx 路由：hash 直达（`#<skin>/<page>`）+ **hashchange 监听** + body 背景跟随 skinKey 的 useEffect
+
+## 三、五档风格参数（详表见 references/linear-tokens.md）
+
+| 档 | 关键特征 |
+|---|---|
+| Linear Dark | `#010102` 近黑微蓝底 · 面板 #0f1011 · 紫只 CTA/焦点/链接 · 轻字重 590/510 · 主按钮胶囊 9999px · 阴影极淡 9% alpha |
+| Linear Light | 白底灰面板 #f7f8fa · 细边框 #e9eaee · 同款轻字重排印（亮色下才可感知与 Stripe 的差异） |
+| Stripe Light | 强字重对比 700/600 · 紧凑（控件 32/圆角 4）· 冷灰文字阶 · 超浅阴影 —— **用户拍板最佳基准，勿动** |
+| Notion Warm | 暖灰阶 · 标题 680/强调 600 · 行高 1.65 · 卡片 20 · 控件 32 |
+| antd 经典 | 对照基线 · 现代化：圆角 8/10 + 卡片轻阴影 + 柔边框 #eef0f3 |
+
+## 四、页面骨架（详版见 references/page-templates.md）
+
+- **列表页**：左分组统计（200px）+ 右侧[筛选一行 → Tab 统计 → 工具条 → 紧凑表格 → 分页]；状态四色徽标 + 进度条 + 等宽 ID + 行内操作≤3
+- **社媒详情页**：封面横幅(16:6)+头像叠加+名称/简介/统计 → Tab → 左信息栏 + 右内容卡流
+- **任务详情页（ARTEX 型）**：顶栏[返回+标题+ID 徽标+状态徽标+操作] → 10 Tab → 左会话树(分组+状态点+等宽编号+token 统计) + 右消息流(AI 卡+工具折叠块+用户气泡) + 底部 @引用输入框
+
+## 五、硬规则（违反必返工，全部实测踩过）
+
+0. **写前必读**：新建页面前先 read 一个同类页面文件（抄骨架）+ 对应 references 骨架模板；勿凭想象从零写
+1. **flex 子项默认 `min-width:auto` 不收缩**：`nowrap + ellipsis` 的 flex 子项必须加 `minWidth: 0`，否则长文本撑爆页面（397px 溢出实案）；`flex:1` 的侧栏/内容列同样要 `minWidth: 0`
+2. **antd Table 列宽总和 > 容器不压缩**：压列宽（合计 ≤1100）+ `scroll={{ x: 1060 }}` 转表格内横滚，页面永不撑爆
+3. **用任何 SKINS/UI/SEMANTIC/DENSITY 字段前先 grep tokens.js 实存**——`.chip`/`.groupActiveBg`/`SEMANTIC.error.main`/`UI.dangerText` 四连编造教训；同理列名/表结构禁凭记忆默写
+4. **改文件前先 grep/read 核对真实文本再拼 oldText**（edit 失配即整批回滚）
+5. **新页面完成的最小验收**（顺序固定）：
+   - `npx vite build` → **`node scripts/check-style.mjs` 必须全过**（裸颜色/裸 z-index/裸时长/缺 scroll.x 机械拦截）
+   - devtools **显式 reload**（同 document hash 导航不触发 reload，「改了没生效」多为假象）→ console 无报错 → 截图肉眼复核 → 1280 视口逐页零溢出断言（现成脚本见 references/accept-snippets.md）
+6. 探活 curl 必带 `--noproxy "*"`；preview 端口占用按 PID 清理不按名杀
+7. 完整验收走 `references/acceptance.md`（功能/几何/像素三级强度 + 报告模板 + DIFF 归因纪律）
+
+## 六、风格合规的机械保障（分层，简单先行）
+
+- **层1 已落**：本 skill 写前必读 + 自检清单（上面硬规则 0/5）
+- **层2 已落**：合规检查脚本在本 skill `scripts/check-style.mjs`——**复制到目标项目 `scripts/` 下执行** `node scripts/check-style.mjs`；裸颜色(hex/rgb)/裸 z-index/裸动效时长/表格缺 scroll.x/nowrap 缺 minWidth，违规定位到文件:行；豁免用行尾 `// token-ok`
+- **层3 备选（复杂，待频繁出问题再上）**：骨架组件化（布局封进 PageShell/StatusTag/ToolCallBlock，页面只填数据）
+- **层4 备选**：黄金截图基准（每档×每类页面留基准图，验收做像素 diff）
+
+## 七、常用命令
+
+```bash
+cd examples/prototype-ui5 && npx vite build  # 构建（grep "built" 确认）
+nohup npx vite preview --port 8798 > _tmp/preview.log 2>&1 &
+curl --noproxy "*" -s -o /dev/null -w "%{http_code}" http://localhost:8798/
+```
+
+调试浏览器：devtools MCP 连共享 Chrome（9222），resize 到 1280×900 测溢出；scrapling session 截 fullPage 图（DPR 2，2560 物理像素=1280 CSS）。

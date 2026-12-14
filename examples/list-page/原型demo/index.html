@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>应用接入管理 · 列表页规范原型</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======== 顶栏 ======== -->
+<header class="topbar">
+  <span class="logo">⚙️ 统一接入平台</span>
+  <span class="muted" style="color:#94a3b8;font-size:12px">应用接入管理</span>
+  <div class="spacer"></div>
+  <span style="font-size:12px;color:#94a3b8">视角（§4.7）</span>
+  <select id="viewRole">
+    <option value="tenant">租户视角</option>
+    <option value="platform">平台超管视角</option>
+  </select>
+  <button class="tb-btn" id="btnOplog">操作记录</button>
+</header>
+
+<div class="layout">
+  <!-- ======== §2.1 左侧分组（业务线维度） ======== -->
+  <aside class="sidenav">
+    <div class="side-title">业务线分组</div>
+    <div id="sideGroup"></div>
+  </aside>
+
+  <main class="main">
+    <!-- ======== §2.2 状态计数卡 ======== -->
+    <div class="stat-cards" id="statCards"></div>
+
+    <!-- ======== §2.3 TAB 筛选（地区维度，与状态/分组不同维度） ======== -->
+    <div class="tabs" id="regionTabs"></div>
+
+    <!-- ======== §2.4 / §3 筛选区 ======== -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="f-item">
+          <span class="f-label" title="覆盖字段：应用名称、应用 ID、负责人（§3.3 覆盖范围在需求中定义）">关键词</span>
+          <input type="text" id="fKeyword" placeholder="搜索应用名称 / ID / 负责人" style="width:190px">
+        </div>
+        <div class="f-item">
+          <span class="f-label">负责人</span>
+          <select id="fOwner" multiple size="1" title="③ 输入搜索下拉：输入可过滤" style="width:130px;height:26px"></select>
+        </div>
+        <div class="f-item">
+          <span class="f-label">所属部门</span>
+          <button id="fDept" style="padding:4px 10px">④ 树选择<span id="fDeptCount"></span></button>
+        </div>
+        <div class="grow"></div>
+        <span class="adv-toggle" id="advToggle">更多筛选</span>
+        <button id="btnSearch">查询</button>
+        <button id="btnReset" title="重置 = 清空所有筛选条件（§3.4）">重置</button>
+        <button id="btnRefresh" title="刷新 = 按当前条件重新请求（§3.4）">刷新</button>
+      </div>
+      <!-- 高级筛选（§3.2 不常驻，点「更多筛选」展开） -->
+      <div class="adv-filter" id="advFilter">
+        <div class="filter-row">
+          <div class="f-item">
+            <span class="f-label">应用类型</span>
+            <select id="fType" multiple title="② 纯选择下拉（多选）：不可输入" style="width:150px;height:26px"></select>
+          </div>
+          <div class="f-item">
+            <span class="f-label">日请求量(PV)</span>
+            <input type="text" id="fPvMin" placeholder="最小值" style="width:80px" title="⑤ 范围类：两输入框，默认不做格式校验">
+            <span class="muted">~</span>
+            <input type="text" id="fPvMax" placeholder="最大值" style="width:80px">
+          </div>
+          <div class="f-item">
+            <span class="f-label">创建时间</span>
+            <select id="fTimeQuick" style="width:100px">
+              <option value="">自定义起止</option>
+              <option value="1">近 1 小时</option>
+              <option value="24">近 24 小时</option>
+              <option value="168" selected>近 7 天（默认）</option>
+              <option value="720">近 30 天</option>
+            </select>
+            <input type="datetime-local" id="fTimeFrom" style="width:180px">
+            <span class="muted">~</span>
+            <input type="datetime-local" id="fTimeTo" style="width:180px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 已选条件 chip 区（§2.4） -->
+    <div class="chip-bar" id="chipBar"></div>
+
+    <!-- ======== §2.5 操作按钮区 ======== -->
+    <div class="action-row" id="actionRow">
+      <button class="primary" id="btnCreate">＋ 新增应用</button>
+      <button id="btnImport">导入</button>
+      <button id="btnExport">导出</button>
+      <!-- §13 暂缓功能：界面保留不摘，标注后续迭代，演示时跳过 -->
+      <button class="deferred-entry disabled" id="btnAI" title="智能诊断（后续迭代·本期未做）：界面保留不摘，代码冻结，不投入开发">智能诊断<span class="deferred-tag">后续迭代</span></button>
+      <div class="spacer"></div>
+      <!-- 批量操作不常驻（§8） -->
+      <div class="batch-btns">
+        <span style="font-size:12px;color:var(--text-2)">已选 <b class="sel-cnt" id="selCount">0</b> 条</span>
+        <button id="btnSelAllFiltered" title="按筛选全选全部结果：服务端执行，上限 1 万条（§8）">全选当前筛选结果</button>
+        <button id="btnBatchPublish">批量发布（异步）</button>
+        <button id="btnBatchDisable">批量停用（同步）</button>
+        <button id="btnBatchDelete">批量删除</button>
+        <button id="btnShowPicks">查看已选</button>
+      </div>
+      <label class="batch-switch" title="批量模式开启后才出现批量按钮（§8）">
+        <span>批量模式</span><span class="switch" id="batchSwitch"></span>
+      </label>
+      <button id="btnViewToggle">卡片视图</button>
+    </div>
+
+    <!-- ======== §2.6 列表区 ======== -->
+    <div class="table-wrap" id="tableWrap">
+      <table id="listTable">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="listState"></div>
+      <div class="tbl-mask" id="tblMask" style="display:none"><div class="loading-spinner"></div></div>
+    </div>
+
+    <!-- 卡片视图容器（同构信息与操作 §4.5） -->
+    <div id="cardWrap" class="card-grid" style="display:none"></div>
+
+    <!-- ======== §4.2 分页 ======== -->
+    <div class="pager" id="pager"></div>
+  </main>
+</div>
+
+<!-- ======== 更多菜单（§4.5：危险/低频收进更多并红字置底） ======== -->
+<div class="more-menu" id="moreMenu"></div>
+
+<!-- ======== 已选明细浮层（§8） ======== -->
+<div class="pick-pop" id="pickPop">
+  <div class="pp-head">已选明细<span class="x" id="pickPopClose" style="margin-left:auto;cursor:pointer">✕</span></div>
+  <div class="pp-list" id="pickList"></div>
+</div>
+
+<!-- ======== 树选择弹窗（§3.1④） ======== -->
+<div class="overlay" id="dlgTree">
+  <div class="modal">
+    <div class="modal-head"><span class="t">选择所属部门（支持搜索、多选）</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="treeSearch" placeholder="输入部门名称过滤" style="width:100%;margin-bottom:8px">
+      <div class="tree-box" id="treeBox"></div>
+      <div class="field-tip" id="treeSelTip"></div>
+    </div>
+    <div class="modal-foot">
+      <button data-close>取消</button>
+      <button class="primary" id="treeOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 列设置弹窗（§4.4 ≥8 列必须提供） ======== -->
+<div class="overlay" id="dlgColumns">
+  <div class="modal">
+    <div class="modal-head"><span class="t">列设置（偏好自动记忆）</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body" id="colSettingBody"></div>
+    <div class="modal-foot">
+      <button id="colReset">恢复默认</button>
+      <button class="primary" id="colOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 新增/编辑抽屉（§5 表单规则 / §7 动作五步②） ======== -->
+<div class="drawer-mask" id="formMask"></div>
+<div class="drawer" id="formDrawer">
+  <div class="modal-head">
+    <span class="t" id="formTitle">新增应用</span>
+    <span style="font-size:12px;color:var(--text-3);margin-left:8px">功能说明：接入新应用到统一平台，提交后自动完成初始化</span>
+    <button class="x" id="formClose">✕</button>
+  </div>
+  <div class="modal-body" style="flex:1">
+    <div class="form-item"><label>应用 ID</label><div class="readonly-field" id="fId">保存后由系统生成</div><div class="field-tip">系统派生字段，不可编辑（§5.6）</div></div>
+    <div class="form-item" data-field="name">
+      <label>应用名称<span class="req">*</span></label>
+      <input type="text" id="fName" placeholder="输入应用名称，保存时统一校验（§5.2）">
+      <div class="err"></div>
+    </div>
+    <div class="form-item">
+      <label>访问密钥<span class="req">*</span></label>
+      <input type="password" id="fSecret" placeholder="">
+      <div class="masked-note" id="secretNote"></div>
+      <div class="err"></div>
+    </div>
+    <div class="form-item"><label>所属业务线<span class="req">*</span></label>
+      <select id="fBiz"><option>电商</option><option>内容</option><option>工具</option></select>
+    </div>
+    <div class="form-item"><label>部署地区<span class="req">*</span></label>
+      <select id="fRegion"><option>华东</option><option>华南</option><option>华北</option><option>海外</option></select>
+    </div>
+    <div class="form-item" data-field="cluster"><label>关联集群</label>
+      <select id="fCluster"><option value="">（不关联）</option><option>cls-east-01</option><option>cls-east-02</option><option>cls-south-01</option><option>cls-south-02</option><option>cls-north-01</option><option>cls-global-01</option></select>
+      <div class="field-tip">关系字段：编辑场景下只读（§5.6）</div>
+    </div>
+    <div class="form-item" data-field="remark"><label>备注</label>
+      <textarea id="fRemark" rows="2" placeholder="内容不得全部为空格（§5.4）"></textarea>
+      <div class="err"></div>
+    </div>
+    <div id="formDerived" style="display:none">
+      <div class="form-item"><label>创建时间</label><div class="readonly-field" id="fCreatedAt"></div></div>
+      <div class="form-item"><label>当前状态</label><div class="readonly-field" id="fStatus"></div></div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button id="formCancel">取消</button>
+    <button class="primary" id="formSave">保存</button>
+  </div>
+</div>
+
+<!-- ======== 详情抽屉（掩码查看场景 §5.5 / 开关 §6.4.5） ======== -->
+<div class="drawer-mask" id="detailMask"></div>
+<div class="drawer" id="detailDrawer">
+  <div class="modal-head"><span class="t">应用详情</span><button class="x" id="detailClose">✕</button></div>
+  <div class="modal-body" style="flex:1">
+    <div class="kv" id="detailKv"></div>
+    <div style="margin-top:14px;border-top:1px dashed var(--border);padding-top:12px">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text-2)">公开访问
+        <span class="switch" id="detailSwitch"></span>
+        <span class="field-tip" style="margin-top:0">点击即切换生效，列表实时同步（§6.4.5）</span>
+      </label>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="primary" id="detailCloseBtn">关闭</button></div>
+</div>
+
+<!-- ======== 删除确认：逐字输入（§6.1 危险操作 / §6.2 禁「危险」字样） ======== -->
+<div class="overlay" id="dlgDelete">
+  <div class="modal">
+    <div class="modal-head"><span class="t">删除应用</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <p style="margin-bottom:10px">本次将删除以下应用：</p>
+      <div id="delTargets" style="background:var(--gray-bg);border-radius:4px;padding:8px 12px;margin-bottom:14px;font-size:12px"></div>
+      <p style="color:var(--danger);margin-bottom:10px">删除后应用及其全部配置将被清除且不可恢复，历史数据保留只读归档 90 天。</p>
+      <p style="margin-bottom:6px">请输入「<b id="delConfirmWord">删除</b>」以确认执行：</p>
+      <input type="text" id="delConfirmInput" placeholder="输入确认文字" style="width:100%">
+    </div>
+    <div class="modal-foot">
+      <button data-close>取消</button>
+      <button class="primary" id="delOk" disabled>确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 普通操作二次确认（§6.1 普通操作） ======== -->
+<div class="overlay" id="dlgConfirm">
+  <div class="modal">
+    <div class="modal-head"><span class="t" id="cfTitle">停用应用</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body" id="cfBody"></div>
+    <div class="modal-foot">
+      <button data-close>取消</button>
+      <button class="primary" id="cfOk">确认停用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== 发布应用：动作五步 + 步骤条（§7） ======== -->
+<div class="overlay" id="dlgPublish">
+  <div class="modal">
+    <div class="modal-head"><span class="t">发布应用</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="steps" id="pubSteps"></div>
+      <div id="pubStepBody"></div>
+    </div>
+    <div class="modal-foot" id="pubFoot"></div>
+  </div>
+</div>
+
+<!-- ======== 导入流程（§7 导入类流程） ======== -->
+<div class="overlay" id="dlgImport">
+  <div class="modal wide">
+    <div class="modal-head"><span class="t">批量导入应用</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="steps" id="impSteps"></div>
+      <div id="impStepBody"></div>
+    </div>
+    <div class="modal-foot" id="impFoot"></div>
+  </div>
+</div>
+
+<!-- ======== 批量三步弹窗（§8，向导不渲染步骤进度条，阶段感由标题承载） ======== -->
+<div class="overlay" id="dlgBatch">
+  <div class="modal wide">
+    <div class="modal-head"><span class="t" id="batchTitle">批量操作</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body" id="batchBody"></div>
+    <div class="modal-foot" id="batchFoot"></div>
+  </div>
+</div>
+
+<!-- ======== 操作记录抽屉（结果查看入口演示 §10.4/§10.6/§12） ======== -->
+<div class="drawer-mask" id="oplogMask"></div>
+<div class="drawer" id="oplogDrawer">
+  <div class="modal-head"><span class="t">操作记录</span><button class="x" id="oplogClose">✕</button></div>
+  <div class="modal-body" style="flex:1"><div id="oplogList"></div></div>
+  <div class="modal-foot"><button class="primary" id="oplogCloseBtn">关闭</button></div>
+</div>
+
+<!-- ======== 演示面板 ======== -->
+<div class="demo-panel" id="demoPanel">
+  <div class="demo-body">
+    <h4>🎬 演示控制台</h4>
+    <label><input type="checkbox" id="demoFailQuery"> 下一次列表加载失败（看错误态+重试）</label>
+    <label><input type="checkbox" id="demoFailSave"> 下一次表单保存失败（看失败口径+内容保留）</label>
+    <label><input type="checkbox" id="demoFailBatch" checked> 批量执行时混入 1 条失败（看白盒卡逐条原因）</label>
+    <div>
+      <button id="demoRole">账号：管理员 ⇄ 成员</button>
+      <button id="demoFlowNow">立即流转「处理中」</button>
+      <button id="demoReset">重置演示数据</button>
+    </div>
+    <div class="d-note">
+      演示说明：<br>
+      · 轮询间隔演示为 8 秒（规范 10~30 秒），存在「处理中/待执行」行时自动轮询，全部完成即停；切走标签页暂停。<br>
+      · 搜索防抖 300ms、防竞态、去首尾空格。<br>
+      · 成员账号无删除权限 → 更多菜单「删除」置灰并给原因（§6.1 受限操作）。<br>
+      · 批次号重试会生成新批次号并带 parentBatchId（§8）。
+    </div>
+  </div>
+  <button class="demo-toggle" id="demoToggle">⚙️ 演示面板</button>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script src="data.js?v=5"></script>
+<script src="app-core.js?v=5"></script>
+<script src="app-actions.js?v=5"></script>
+</body>
+</html>
