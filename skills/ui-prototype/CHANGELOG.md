@@ -2,7 +2,13 @@
 
 > 本地开发版（唯一编辑点）：`Desktop/原型设计/skills/ui-prototype/`
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
-> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性断言，**必须先镜像才能过**）→ `push` → pi 新会话实测 → 满意收工 / `rollback`
+> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md` + 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性断言，**必须先镜像才能过**）→ `push` + `git tag v<版本>` → pi 新会话实测 → 满意收工 / `rollback`
+
+## v2.2.5（2026-12-15）
+- **流程图版本留存机制**（本轮只动仓库文档与工具，不改 skill 运行流程）：新增 `docs/flow/` —— 索引 `README.md`（时间线：版本/日期/类型/一句话增量/快照）+ 每版一份 `flow-v<版本>.md` 快照（⓪元信息 / ①本版增量 新增·变化·移除三列 / ②图 / ③细节表），起点基线 = `flow-v2.2.3.md`（8 步编排 + 单工序双闸门 + A/B/C + 冻结列 + 命名归档 现状全图，细枝末节全展开），v2.2.4 快照记本版 6 处细节对齐的增量，更早（v1.0.0~v2.2.2）不回填
+- **README 加「工作流程图」节**：内嵌当前 Mermaid 总图（入口判定 / 8 步带闸门 / 单工序双闸门 / 工序地图）+ `当前流程图快照：v<版本>` 标注 + 指向 `docs/flow/` 与 HTML 增强版 `docs/flow/flow-current.html`（自包含、可打印、细枝末节全展开）
+- **`check` 加流程图断言**：索引版本 ∈ CHANGELOG；起点（v2.2.3）起 CHANGELOG **每个**版本必须有索引行 + 快照文件（没变就写一行沿用）；索引第一行 = CHANGELOG 顶部版本 = README 标注版本；须有 flow-current.html —— 漏写快照直接 check 失败
+- **发版流程加「写本版快照」一步**（在 mirror 之前）；git tag 从 v2.2.3 起打：`v2.2.4` / `v2.2.5`（v2.2.3 一并补）
 
 ## v2.2.4（2026-12-15）
 - **规则文本对齐（改本次新规则带出的 3 处矛盾/缺口）**：`page-templates.md` 复杂表格四件套「sticky 首列」→「sticky 行识别列组（首列到能认出一行的名称列）」，与 list-ux-rules §4.4 一致；`orchestration.md` §二 落盘结构补 `screenshots/` 目录（之前只有 lofi/reports/hifi，U6 的截图归档在编排模式下无处落）；`workflow.md` 降级表单工序行补上框架确认闸门与对照表两步（只读 workflow.md 不再漏闸门）

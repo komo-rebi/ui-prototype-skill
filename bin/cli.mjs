@@ -4,7 +4,7 @@
 //
 // 用法：
 //   node bin/cli.mjs mirror                       镜像 skills/ → 仓库内 .agents/skills/ui-prototype（.claude 是它的 junction，无需单独处理）
-//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致/镜像一致）
+//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全）
 //   node bin/cli.mjs status   [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异文件
 //   node bin/cli.mjs install  [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（版本号取自 CHANGELOG.md 顶部）
 //   node bin/cli.mjs rollback [--target pi|claude] [--dir <目录>]   回滚目标到最近一次备份
@@ -99,6 +99,28 @@ if (cmd === 'check') {
       if (existsSync(d) && norm(readFileSync(join(LOCAL, f), 'utf-8')) !== norm(readFileSync(d, 'utf-8'))) bad.push(`镜像 ${m} 内容漂移 ${f}（唯一编辑点是 skills/，改完跑 node bin/cli.mjs mirror 同步）`)
     }
   }
+  // 流程图留存断言（docs/flow：每版必备快照，起点 = 索引表最小版本，之前的不回填）
+  const flowIndex = join(PKG_ROOT, 'docs', 'flow', 'README.md')
+  const flowDir = join(PKG_ROOT, 'docs', 'flow')
+  if (!existsSync(flowIndex)) bad.push('缺 docs/flow/README.md（流程图版本索引）')
+  else {
+    const idxSrc = readFileSync(flowIndex, 'utf-8')
+    const idxVersions = [...idxSrc.matchAll(/^\|\s*\[?(v[\d.]+)/gm)].map(m => m[1].replace(/^v/, ''))
+    if (!idxVersions.length) bad.push('docs/flow/README.md 索引表里没有版本行')
+    else {
+      const topV = version().replace(/^v/, '')
+      const chV = [...readFileSync(join(LOCAL, 'CHANGELOG.md'), 'utf-8').matchAll(/^## (v[\d.]+)/gm)].map(m => m[1].replace(/^v/, ''))
+      const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0 }
+      for (const v of idxVersions) if (!chV.includes(v)) bad.push(`docs/flow 索引含 CHANGELOG 不存在的版本 v${v}`)
+      const base = idxVersions.slice().sort(cmp)[0]
+      for (const v of chV) if (cmp(v, base) >= 0 && !idxVersions.includes(v)) bad.push(`CHANGELOG 版本 v${v} 缺流程图快照（docs/flow/README.md 索引加一行 + 建 docs/flow/flow-v${v}.md）`)
+      for (const v of idxVersions) if (!existsSync(join(flowDir, `flow-v${v}.md`))) bad.push(`缺流程图快照文件 docs/flow/flow-v${v}.md`)
+      if (idxVersions[0] !== topV) bad.push(`docs/flow 索引第一行是 v${idxVersions[0]}，不是最新版本 v${topV}`)
+      const rd = readFileSync(join(PKG_ROOT, 'README.md'), 'utf-8')
+      if (!rd.includes(`当前流程图快照：v${topV}`)) bad.push(`README.md 流程图版本标注不是「当前流程图快照：v${topV}」（与 CHANGELOG 顶部同步改）`)
+      if (!existsSync(join(flowDir, 'flow-current.html'))) bad.push('缺 docs/flow/flow-current.html（HTML 增强版流程图）')
+    }
+  }
   if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
   console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
 }
@@ -162,7 +184,7 @@ else if (cmd === 'help' || cmd === '--help' || cmd === '-h' || cmd === undefined
 
 用法：
   uip mirror                      镜像 skills/ → 仓库内 .agents/skills/ui-prototype（发版第一步）
-  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致/镜像一致）
+  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全）
   uip status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标
   uip install [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（默认 pi）
   uip rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份
