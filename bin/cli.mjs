@@ -4,7 +4,8 @@
 //
 // 用法：
 //   node bin/cli.mjs mirror                       镜像 skills/ → 仓库内 .agents/skills/ui-prototype（.claude 是它的 junction，无需单独处理）
-//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全）
+//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全/文本指纹锁）
+//   node bin/cli.mjs fingerprint                 打印当前 skill 文本指纹（写新快照元信息表要填这个值）
 //   node bin/cli.mjs status   [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异文件
 //   node bin/cli.mjs install  [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（版本号取自 CHANGELOG.md 顶部）
 //   node bin/cli.mjs rollback [--target pi|claude] [--dir <目录>]   回滚目标到最近一次备份
@@ -50,6 +51,13 @@ const walk = (dir, base = '') => {
   return out
 }
 const md5 = (p) => createHash('md5').update(readFileSync(p)).digest('hex').slice(0, 8)
+// skill 文本指纹：除 CHANGELOG.md 外全部文件排序拼接（路径 + 换行归一化后的内容）的 sha256 前 12 位；
+// 用来锁「改了流程文本没升版/没写快照」：指纹变了但最新快照记录的还是旧指纹 → check 失败
+const skillFingerprint = () => {
+  const h = createHash('sha256')
+  for (const f of walk(LOCAL).sort()) h.update(f + '\0' + readFileSync(join(LOCAL, f), 'utf-8').replace(/\r\n/g, '\n') + '\0')
+  return h.digest('hex').slice(0, 12)
+}
 
 const copyDir = (src, dest) => { // 不用 cpSync：实测在本环境（中文路径）静默崩溃，逐文件复制稳定
   mkdirSync(dest, { recursive: true })
@@ -118,12 +126,26 @@ if (cmd === 'check') {
       if (idxVersions[0] !== topV) bad.push(`docs/flow 索引第一行是 v${idxVersions[0]}，不是最新版本 v${topV}`)
       const rd = readFileSync(join(PKG_ROOT, 'README.md'), 'utf-8')
       if (!rd.includes(`当前流程图快照：v${topV}`)) bad.push(`README.md 流程图版本标注不是「当前流程图快照：v${topV}」（与 CHANGELOG 顶部同步改）`)
-      if (!existsSync(join(flowDir, 'flow-current.html'))) bad.push('缺 docs/flow/flow-current.html（HTML 增强版流程图）')
+      // HTML 增强版必须同步到最新版本（里面的标题/胶囊是手写的，容易漏）
+      const htmlPath = join(flowDir, 'flow-current.html')
+      if (!existsSync(htmlPath)) bad.push('缺 docs/flow/flow-current.html（HTML 增强版流程图）')
+      else if (!readFileSync(htmlPath, 'utf-8').includes(`当前快照 v${topV}`)) bad.push(`docs/flow/flow-current.html 未更新到「当前快照 v${topV}」（HTML 版标题/胶囊与 CHANGELOG 顶部同步改）`)
+      // 文本指纹锁：最新版本快照的元信息表必须记录当前 skill 文本指纹
+      const fp = skillFingerprint()
+      const topFlow = join(flowDir, `flow-v${topV}.md`)
+      if (existsSync(topFlow)) {
+        const m = readFileSync(topFlow, 'utf-8').match(/skill\s*文本指纹[^|]*\|\s*([0-9a-f]{12})\s*\|/)
+        if (!m) bad.push(`最新快照 docs/flow/flow-v${topV}.md 元信息表缺「skill 文本指纹」行（当前指纹 ${fp}）`)
+        else if (m[1] !== fp) bad.push(`skill 文本已变更（当前指纹 ${fp}），但最新版本 v${topV} 快照记的是 ${m[1]}：改了 skill 没升版或没写新快照 → 升版 → 新建 flow-v<新版本>.md（元信息表填当前指纹 ${fp}）+ 索引顶部加行 + README/HTML 标注同步 → mirror → check`)
+      }
     }
   }
   if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
   console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
 }
+
+// ---------- fingerprint（打印当前 skill 文本指纹） ----------
+else if (cmd === 'fingerprint') console.log(skillFingerprint())
 
 // ---------- mirror（仓库内 .agents 镜像，发版第一步） ----------
 else if (cmd === 'mirror') {
@@ -184,7 +206,8 @@ else if (cmd === 'help' || cmd === '--help' || cmd === '-h' || cmd === undefined
 
 用法：
   uip mirror                      镜像 skills/ → 仓库内 .agents/skills/ui-prototype（发版第一步）
-  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全）
+  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致/镜像一致/流程图快照齐全/文本指纹锁）
+  uip fingerprint                 打印当前 skill 文本指纹（写新快照元信息表要填这个值）
   uip status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标
   uip install [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（默认 pi）
   uip rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份

@@ -1,6 +1,6 @@
 {
   "name": "ui-prototype-my",
-  "version": "2.2.5",
+  "version": "2.2.6",
   "description": "ui-prototype skill：UI 原型工程方法论（8 步主流程编排：切片就绪判定→分组→多agent派发低保真→逐片核对→定稿→高保真双验收）。uip install 安装到 agent 技能目录（pi/claude/自定义）。",
   "bin": {
     "uip": "bin/cli.mjs"
