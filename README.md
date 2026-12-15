@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.5**（流程本体同 v2.2.4，图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1；增量为 v2.2.4 的 6 处细节对齐，见 [`docs/flow/flow-v2.2.4.md`](docs/flow/flow-v2.2.4.md)）
+**当前流程图快照：v2.2.5**（流程本体同 v2.2.4，图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1；增量为 v2.2.4 的 8 处细节对齐（新增 3 · 变化 5），见 [`docs/flow/flow-v2.2.4.md`](docs/flow/flow-v2.2.4.md)）
 
 ```mermaid
 flowchart TD
