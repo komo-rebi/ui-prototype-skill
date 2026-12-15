@@ -35,7 +35,7 @@
 - 行内操作最多 3 个（常用A/常用B/更多▾）；排序默认创建时间倒序；分页必显「共 X 条」；**重置 = 恢复默认条件并自动触发一次查询**（折叠区未提交草稿不算）
 
 ### 复杂表格防挤压四件套（列>8 或长文本必配）
-横向滚动（min-width）｜全列 nowrap（唯一例外主列 ellipsis+title）｜sticky 首列｜数字右对齐 tabular-nums
+横向滚动（min-width）｜全列 nowrap（唯一例外主列 ellipsis+title）｜sticky 行识别列组（首列到能认出一行的名称列，同 list-ux-rules §4.4）｜数字右对齐 tabular-nums
 
 ## 二、社媒账号详情页骨架（内容密度档）
 

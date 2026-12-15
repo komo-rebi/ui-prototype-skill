@@ -3,12 +3,13 @@
 // npm 包安装入口：`npx ui-prototype-my install` 把 skills/ui-prototype/ 装到 agent 技能目录
 //
 // 用法：
-//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致）
+//   node bin/cli.mjs mirror                       镜像 skills/ → 仓库内 .agents/skills/ui-prototype（.claude 是它的 junction，无需单独处理）
+//   node bin/cli.mjs check                       推送前静态自检（frontmatter/文件齐全/无外部依赖/版本一致/镜像一致）
 //   node bin/cli.mjs status   [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标，列出差异文件
 //   node bin/cli.mjs install  [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（版本号取自 CHANGELOG.md 顶部）
 //   node bin/cli.mjs rollback [--target pi|claude] [--dir <目录>]   回滚目标到最近一次备份
 //
-// 流程：改 skills/ui-prototype/ → check → install → pi/claude 新会话实测 → 满意收工 / 不满意 rollback
+// 流程：改 skills/ui-prototype/ → mirror → check → install → pi/claude 新会话实测 → 满意收工 / 不满意 rollback
 import { copyFileSync, mkdirSync, existsSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -95,11 +96,22 @@ if (cmd === 'check') {
     for (const f of dstFiles) if (!srcFiles.includes(f)) bad.push(`镜像 ${m} 多出文件 ${f}`)
     for (const f of srcFiles) {
       const d = join(mDir, f)
-      if (existsSync(d) && norm(readFileSync(join(LOCAL, f), 'utf-8')) !== norm(readFileSync(d, 'utf-8'))) bad.push(`镜像 ${m} 内容漂移 ${f}（唯一编辑点是 skills/，.agents/.claude 只能镜像不能直改）`)
+      if (existsSync(d) && norm(readFileSync(join(LOCAL, f), 'utf-8')) !== norm(readFileSync(d, 'utf-8'))) bad.push(`镜像 ${m} 内容漂移 ${f}（唯一编辑点是 skills/，改完跑 node bin/cli.mjs mirror 同步）`)
     }
   }
   if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
   console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
+}
+
+// ---------- mirror（仓库内 .agents 镜像，发版第一步） ----------
+else if (cmd === 'mirror') {
+  const agentsSkills = join(PKG_ROOT, '.agents', 'skills')
+  if (!existsSync(agentsSkills)) { console.error('❌ 仓库内无 .agents/skills/，无镜像可做（首次用 skills add 安装后会生成）'); process.exit(1) }
+  const agentsDir = join(agentsSkills, 'ui-prototype')
+  rmSync(agentsDir, { recursive: true, force: true })
+  copyDir(LOCAL, agentsDir)
+  console.log(`✅ 已镜像 ${version()} → .agents/skills/ui-prototype（${walk(LOCAL).length + 1} 个文件）`)
+  console.log('提示：.claude/skills/ui-prototype 是它的 junction，无需单独处理')
 }
 
 // ---------- status ----------
@@ -149,7 +161,8 @@ else if (cmd === 'help' || cmd === '--help' || cmd === '-h' || cmd === undefined
   console.log(`ui-prototype skill CLI（命令名 uip）
 
 用法：
-  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致）
+  uip mirror                      镜像 skills/ → 仓库内 .agents/skills/ui-prototype（发版第一步）
+  uip check                       推送前静态自检（文件齐全/无外部依赖/版本一致/镜像一致）
   uip status  [--target pi|claude] [--dir <目录>]   对比安装源 vs 目标
   uip install [--target pi|claude] [--dir <目录>]   备份目标旧版 → 镜像安装（默认 pi）
   uip rollback [--target pi|claude] [--dir <目录>]  回滚目标到最近一次备份

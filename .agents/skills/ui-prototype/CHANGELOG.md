@@ -2,7 +2,14 @@
 
 > 本地开发版（唯一编辑点）：`Desktop/原型设计/skills/ui-prototype/`
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
-> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ `node bin/cli.mjs check`（含镜像一致性断言）→ 镜像到 .agents/（.claude 是它的 junction）→ `push` → pi 新会话实测 → 满意收工 / `rollback`
+> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性断言，**必须先镜像才能过**）→ `push` → pi 新会话实测 → 满意收工 / `rollback`
+
+## v2.2.4（2026-12-15）
+- **规则文本对齐（改本次新规则带出的 3 处矛盾/缺口）**：`page-templates.md` 复杂表格四件套「sticky 首列」→「sticky 行识别列组（首列到能认出一行的名称列）」，与 list-ux-rules §4.4 一致；`orchestration.md` §二 落盘结构补 `screenshots/` 目录（之前只有 lofi/reports/hifi，U6 的截图归档在编排模式下无处落）；`workflow.md` 降级表单工序行补上框架确认闸门与对照表两步（只读 workflow.md 不再漏闸门）
+- **待确认口径对齐**：`workflow.md` Step 1/3/6 三处「待确认要点」统一加「按 readiness.md §三 分 A/B/C」；`orchestration.md` §3.2 任务书交付行从「英文文件名」改为与 wireframe.md §5.1 同一口径（`lofi-<页面名>.html` + 同名 `screenshots/<页面名>.png` + 分级待确认要点）
+- **消除撞词**：`orchestration.md` §4.2 「分级处置」改名「**核对结果**处置分级（不许一刀切重开）」并加一行说明：它是核对结果（小缺口/结构级/切片矛盾）的修法，与 readiness.md §三「待确认点分级 A/B/C」是两套东西；§一·1 的 B0 「最先确认口径」标注「对应单工序的框架确认（wireframe.md §0.5）」
+- **发版流程修正**：旧写法「`check`（含镜像断言）→ 镜像」自相矛盾（镜像一漂就必失败），改为「**mirror → check → push**」；`bin/cli.mjs` 新增 `mirror` 子命令（skills/ → .agents/，.claude 是 junction 自动跟随），check 的漂移提示也改成「改完跑 mirror」（上一版就是漏了镜像步骤导致发出去的包与仓库不一致）
+- **`.gitattributes` 锁 LF**（`* text=auto eol=lf`）：之前 `core.autocrlf=true` 下 42 个文件在 git status 里永远显示已修改、实际零内容差异，靠 numstat 才能把真改动挑出来提交（噪声掩盖真改动）
 
 ## v2.2.3（2026-12-15）
 - **U1 开画前出「结构 × 规范」对照表**（真实案例回灌：首版线框画完 2 分钟才拿 list-ux-rules 对照，查出 11 个待确认点后重画两轮）。wireframe.md §0 第 1 条改为两层基准——项目自有规范（有则优先）+ `references/list-ux-rules.md`（始终适用）；§1 结构清单表加「规范条款」列，并新增「规范补全项」（编号「补 N」，一行一条款）；**对照表出齐之前不写一行 HTML**
