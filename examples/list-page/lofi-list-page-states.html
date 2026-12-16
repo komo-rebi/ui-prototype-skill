@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>低保真线框图 · 列表页状态派生（按需查看）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #E8E8E8; color: #666; padding: 20px 0 30px;
+  }
+  /* ===== 低保真基调：只允许灰阶 ===== */
+  .state-tabs {
+    width: 1366px; margin: 0 auto 10px; background: #FFF;
+    border: 2px solid #AAA; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    font-size: 12px; color: #777;
+  }
+  .state-tabs .tabs-label { flex-shrink: 0; color: #999; margin-right: 4px; }
+  .state-tab {
+    border: 1px solid #CFCFCF; background: #FAFAFA; color: #666;
+    padding: 3px 10px; border-radius: 12px; font-size: 12px; cursor: pointer;
+  }
+  .state-tab:hover { background: #EFEFEF; }
+  .state-tab.on { background: #C8C8C8; border-color: #999; color: #333; font-weight: bold; }
+  .canvas {
+    width: 1366px; margin: 0 auto; background: #FFF;
+    border: 2px solid #AAA; position: relative;
+  }
+  .ph { background: #F2F2F2; border: 1px solid #CFCFCF; }
+  .line { height: 8px; background: #D8D8D8; border-radius: 2px; }
+  .line.short { width: 60px; }
+  .link-line { height: 8px; background: #9BB8D9; border-radius: 2px; }
+  .note { font-size: 11px; color: #C0392B; line-height: 1.4; }
+  .tag {
+    display: inline-block; min-width: 16px; height: 16px; line-height: 16px;
+    background: #C0392B; color: #FFF; font-size: 10px; text-align: center;
+    border-radius: 8px; vertical-align: middle; position: relative; cursor: default;
+  }
+  .tag[data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; left: 0; top: 20px; width: 280px;
+    background: #333; color: #FFF; font-size: 11px; line-height: 1.5;
+    padding: 6px 8px; border-radius: 3px; z-index: 80; white-space: normal; text-align: left;
+  }
+  .topbar {
+    height: 44px; border-bottom: 1px solid #CFCFCF;
+    display: flex; align-items: center; gap: 16px; padding: 0 20px;
+  }
+  .breadcrumb { font-size: 12px; color: #999; }
+  .breadcrumb b { color: #666; }
+  .main { display: flex; min-height: 560px; }
+  .sidebar {
+    width: 168px; border-right: 1px solid #CFCFCF; padding: 14px 10px; flex-shrink: 0;
+  }
+  .side-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+  .side-switch .ph { padding: 4px 10px; font-size: 11px; color: #888; }
+  .side-switch .ph.on { background: #DDD; font-weight: bold; color: #555; }
+  .group-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; margin-bottom: 4px; font-size: 12px; color: #666; border-radius: 3px;
+  }
+  .group-item.on { background: #E4E4E4; font-weight: bold; color: #444; }
+  .group-item .cnt { font-size: 11px; color: #999; }
+  .content { flex: 1; padding: 14px 20px; }
+  .state-meta {
+    background: #FBF4F2; border: 1px dashed #C0392B; padding: 8px 10px;
+    margin-bottom: 10px; font-size: 11px; color: #8E2A20; line-height: 1.6;
+  }
+  .state-meta b { color: #7f1d1d; }
+  .page-title { font-size: 16px; font-weight: bold; color: #444; margin-bottom: 12px; }
+  .stat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .stat-card { flex: 1; border: 1px solid #CFCFCF; border-radius: 4px; padding: 10px 14px; background: #FAFAFA; }
+  .stat-card.on { background: #E4E4E4; border-color: #999; }
+  .stat-card .lbl { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .stat-card .num { font-size: 18px; font-weight: bold; color: #555; }
+  .filter-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .search-box {
+    width: 240px; height: 30px; background: #FFF; border: 1px solid #CFCFCF; border-radius: 3px;
+    display: flex; align-items: center; padding: 0 8px; font-size: 11px; color: #AAA;
+  }
+  .select-box {
+    height: 30px; background: #FFF; border: 1px solid #CFCFCF; border-radius: 3px;
+    display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 11px; color: #999;
+  }
+  .caret { font-size: 9px; color: #AAA; }
+  .btn {
+    height: 30px; padding: 0 14px; border-radius: 3px; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .btn-primary { background: #C8C8C8; border: 1px solid #999; color: #333; font-weight: bold; }
+  .btn-default { background: #FFF; border: 1px solid #CFCFCF; color: #777; }
+  .btn-text { background: none; border: none; color: #888; padding: 0 6px; }
+  .btn-disabled, .btn[disabled] { background: #F2F2F2; border: 1px solid #DDD; color: #BBB; position: relative; cursor: not-allowed; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; min-height: 22px; }
+  .chip {
+    background: #EFEFEF; border: 1px solid #D5D5D5; border-radius: 10px;
+    font-size: 11px; color: #777; padding: 2px 10px; max-width: 100%;
+  }
+  .chip b { color: #999; font-weight: normal; margin-right: 4px; }
+  .chip .x { color: #999; margin-left: 6px; }
+  .chip-clear { font-size: 11px; color: #888; text-decoration: underline; cursor: pointer; }
+  .action-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+  .batch-tip { font-size: 11px; color: #AAA; margin-left: 10px; }
+  .batch-bar {
+    display: flex; gap: 10px; align-items: center; background: #F2F2F2;
+    border: 1px solid #CFCFCF; padding: 7px 10px; margin-bottom: 10px; font-size: 12px; color: #666;
+  }
+  .table-wrap { position: relative; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid #E4E4E4; padding: 9px 8px; text-align: left; color: #777; white-space: nowrap; }
+  th { background: #F5F5F5; color: #666; font-weight: bold; font-size: 11px; }
+  .cell-sub { font-size: 10px; color: #AAA; margin-top: 3px; }
+  .avatar {
+    width: 22px; height: 22px; background: #DDD; border: 1px solid #C0C0C0;
+    border-radius: 3px; display: inline-block; vertical-align: middle; margin-right: 6px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px;
+    border-radius: 9px; font-size: 11px; background: #EEE; border: 1px solid #CCC; color: #666;
+  }
+  .dash { color: #BBB; }
+  .op-link { color: #7A93B5; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .op-link.disabled { color: #BBB; text-decoration: none; }
+  .id-cell { color: #7A93B5; }
+  .row-hover { background: #F7F7F7; }
+  .ellipsis { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ellipsis-180 { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pager {
+    display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+    padding: 12px 0 4px; font-size: 12px; color: #888;
+  }
+  .pg-box { border: 1px solid #CFCFCF; border-radius: 3px; padding: 3px 8px; background: #FFF; }
+  .pg-box.on { background: #DDD; color: #444; }
+  .pg-box.off { color: #CCC; }
+  /* 空态 / 错误态 / 骨架屏 / 遮罩 / 弹窗 */
+  .empty-box, .error-box {
+    border: 1px dashed #CFCFCF; padding: 34px 20px; text-align: center; background: #FCFCFC;
+  }
+  .empty-icon {
+    width: 46px; height: 46px; border-radius: 50%; background: #EEE;
+    border: 1px solid #DDD; margin: 0 auto 10px;
+  }
+  .empty-title { font-size: 13px; color: #666; margin-bottom: 6px; font-weight: bold; }
+  .empty-desc { font-size: 11px; color: #999; margin-bottom: 12px; line-height: 1.6; }
+  .empty-actions { display: flex; gap: 8px; justify-content: center; }
+  .sk { height: 10px; background: #E4E4E4; border-radius: 2px; }
+  .sk.short { width: 48px; } .sk.mid { width: 90px; } .sk.long { width: 150px; } .sk.full { width: 100%; height: 18px; }
+  .overlay {
+    position: absolute; inset: 0; background: rgba(255,255,255,.72);
+    display: flex; align-items: center; justify-content: center; z-index: 5;
+  }
+  .overlay-box {
+    background: #FFF; border: 1px solid #AAA; padding: 12px 20px; font-size: 12px; color: #666;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid #CFCFCF; border-top-color: #777;
+    border-radius: 50%; display: inline-block;
+  }
+  .dimmed { opacity: .45; pointer-events: none; }
+  .modal-mask {
+    position: absolute; inset: 0; background: rgba(120,120,120,.28);
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 60px; z-index: 20;
+  }
+  .modal {
+    width: 520px; background: #FFF; border: 2px solid #999; border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  }
+  .modal-head {
+    padding: 12px 16px; border-bottom: 1px solid #E4E4E4; font-size: 13px; font-weight: bold; color: #444;
+    display: flex; justify-content: space-between;
+  }
+  .modal-body { padding: 14px 16px; font-size: 12px; color: #666; line-height: 1.7; }
+  .modal-foot {
+    padding: 10px 16px; border-top: 1px solid #E4E4E4; display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .form-label { width: 96px; text-align: right; font-size: 12px; color: #777; padding-top: 6px; flex-shrink: 0; }
+  .form-label .req { color: #C0392B; margin-right: 3px; }
+  .form-ctl { flex: 1; }
+  .input {
+    height: 30px; border: 1px solid #CFCFCF; border-radius: 3px; padding: 0 8px;
+    display: flex; align-items: center; font-size: 12px; color: #666; background: #FFF;
+  }
+  .input.error { border-color: #C0392B; }
+  .input.filled { color: #555; }
+  .err-msg { font-size: 11px; color: #C0392B; margin-top: 4px; }
+  .hint { font-size: 11px; color: #999; margin-top: 4px; line-height: 1.5; }
+  .toast {
+    border: 1px solid #AAA; background: #FAFAFA; padding: 9px 12px; font-size: 12px;
+    color: #555; margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start;
+  }
+  .toast .ico { width: 16px; height: 16px; border-radius: 50%; background: #D5D5D5; flex-shrink: 0; margin-top: 1px; }
+  .toast .t-title { font-weight: bold; color: #444; margin-bottom: 2px; }
+  .column-panel {
+    position: absolute; right: 8px; top: 40px; width: 230px; background: #FFF;
+    border: 1px solid #999; box-shadow: 0 4px 12px rgba(0,0,0,.12); z-index: 10; padding: 10px 12px;
+  }
+  .column-panel h4 { font-size: 12px; color: #555; margin-bottom: 8px; }
+  .column-panel label { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #777; padding: 3px 0; }
+  .column-panel .cp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .anno-strip { border-top: 2px dashed #C0392B; padding: 14px 20px 18px; background: #FBF4F2; }
+  .anno-strip h3 { font-size: 13px; color: #8E2A20; margin-bottom: 8px; }
+  .anno-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+  .anno-grid .note { font-size: 11px; }
+  .legend { text-align: center; font-size: 11px; color: #AAA; padding: 10px 0 0; }
+</style>
+</head>
+<body>
+
+<div class="state-tabs" id="stateTabs">
+  <span class="tabs-label">状态入口：</span>
+</div>
+
+<div class="canvas" id="canvas">
+  <div class="topbar">
+    <div class="line short"></div>
+    <div class="breadcrumb">首页 / 应用管理 / <b>接入应用列表</b></div>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="side-switch">
+        <div class="ph on">业务线</div>
+        <div class="ph">平台</div>
+      </div>
+      <div class="group-item on"><span>全部</span><span class="cnt" id="cntAll">128</span></div>
+      <div class="group-item"><span>业务线 A</span><span class="cnt" id="cntA">52</span></div>
+      <div class="group-item"><span>业务线 B</span><span class="cnt" id="cntB">36</span></div>
+      <div class="group-item"><span>业务线 C</span><span class="cnt" id="cntC">40</span></div>
+      <div style="margin-top:8px" class="note">每组计数=页面筛选+TAB+该分组条件</div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+  <div class="anno-strip">
+    <h3 id="annoTitle">标注图例</h3>
+    <div class="anno-grid" id="annoGrid"></div>
+  </div>
+</div>
+
+<div class="legend">低保真状态派生页 · 状态入口按需切换，一次只显示一个状态 · 沿用已确认基础原型骨架（只换状态不改结构）· 灰度占位 · 画布 1366px</div>
+
+<script>
+/* ===== 常用片段（沿用已确认基础原型骨架） ===== */
+var ROWS = [
+  { id: 'APP-20261201-001', sub: '交易中台 · 支付核心', tenant: '租户 A · 张三', gw: 'GW-PROD-01', badge: '● 运行中', active: '2026-12-14 10:32' },
+  { id: 'APP-20261202-014', sub: '用户平台 · 会员中心', tenant: '租户 A · 李四', gw: '--', badge: '处理中 ⟳', active: '2026-12-14 09:15' },
+  { id: 'APP-20261205-003', sub: '数据平台 · 报表服务', tenant: '租户 B · 王五', gw: 'GW-PROD-02', badge: '⏰ 待执行 09:00', active: '2026-12-13 18:40' },
+  { id: 'APP-20261210-007', sub: '消息推送 · 长连接', tenant: '租户 B · 赵六', gw: '未绑定', badge: '■ 已停止', active: '2026-12-12 11:05' }
+];
+var STAT_LABELS = ['全部', '运行中', '已停止', '异常', '处理中 ⟳'];
+var STAT_KEYS = ['all', 'run', 'stop', 'err', 'proc'];
+function statRow(counts, active, tag) {
+  var h = '<div class="stat-row">';
+  STAT_KEYS.forEach(function (k, i) {
+    var v = counts ? counts[k] : '<span class="sk short" style="display:inline-block;width:34px;height:14px"></span>';
+    h += '<div class="stat-card' + (active === i ? ' on' : '') + '"><div class="lbl">' + STAT_LABELS[i] + '</div><div class="num">' + v + '</div></div>';
+  });
+  if (tag) h += '<span class="tag" data-n="' + tag + '">' + tag + '</span>';
+  return h + '</div>';
+}
+function filterRow(disabled) {
+  var cls = disabled ? ' disabled' : '';
+  return '<div class="filter-row' + cls + '">' +
+    '<div class="search-box">输入应用名称 / ID 搜索</div>' +
+    '<div class="select-box">负责人 <span class="caret">▾</span></div>' +
+    '<div class="select-box">近 7 天 <span class="caret">▾</span></div>' +
+    '<div class="btn btn-default">查 询</div>' +
+    '<div class="btn btn-default">重 置</div>' +
+    '<div class="btn btn-text">更多筛选 ▾</div></div>';
+}
+function chipRow(list, clear, tag) {
+  var h = '<div class="chip-row">';
+  if (!list.length) {
+    h += '<span class="note" style="color:#999">已选条件：无</span>';
+  } else {
+    h += '<span class="note" style="color:#999">已选条件：</span>';
+    list.forEach(function (c) { h += '<span class="chip"><b>' + c[0] + '</b>' + c[1] + ' <span class="x">×</span></span>'; });
+  }
+  if (clear) h += '<span class="chip-clear">清空筛选</span>';
+  if (tag) h += '<span class="tag" data-n="' + tag + '">' + tag + '</span>';
+  return h + '</div>';
+}
+function actionRow(opts) {
+  opts = opts || {};
+  var h = '<div class="action-row">';
+  h += '<div class="btn btn-primary">＋ 新增接入</div>';
+  h += '<div class="btn btn-default' + (opts.dim ? ' btn-disabled' : '') + '"' + (opts.dim ? ' title="暂无已选数据，勾选后才能导出"' : '') + '>导入</div>';
+  h += '<div class="btn btn-default' + (opts.dim ? ' btn-disabled' : '') + '"' + (opts.dim ? ' title="暂无已选数据，勾选后才能导出"' : '') + '>导出</div>';
+  if (opts.batchTip) h += '<span class="batch-tip">[批量模式开启后出现：批量启停 / 批量删除]</span>';
+  if (opts.tag) h += '<span class="tag" data-n="' + opts.tag + '">' + opts.tag + '</span>';
+  return h + '</div>';
+}
+function rowHtml(r, i, o) {
+  o = o || {};
+  var cls = o.hover && i === 0 ? ' class="row-hover"' : '';
+  var h = '<tr' + cls + '>';
+  if (!o.hideCheck) h += '<td>' + (o.checked && o.checked.indexOf(i) > -1 ? '☑' : (o.half && i === 0 ? '▣' : '☐')) + '</td>';
+  h += '<td class="id-cell">' + r.id + '</td>';
+  var sub = o.longName && i === 0 ? '交易中台 · 支付核心 · 华东区生产环境主链路（含备用通道与灾备切换）超长副标题示例' : r.sub;
+  h += '<td><span class="avatar"></span><span class="link-line" style="display:inline-block;width:52px"></span>' +
+    '<div class="cell-sub ellipsis' + (o.longName ? ' ellipsis-180' : '') + '" title="' + sub + '">' + sub + '</div></td>';
+  h += '<td>' + r.tenant + '</td>';
+  var gwCls = r.gw === '--' ? 'dash' : (r.gw === '未绑定' ? '' : 'op-link');
+  h += '<td class="' + gwCls + '"' + (r.gw === '未绑定' ? ' style="color:#999" title="未绑定关联网关，不可点击"' : (r.gw === '--' ? ' title="--：无值"' : '')) + '>' + r.gw + '</td>';
+  h += '<td><span class="badge">' + r.badge + '</span></td>';
+  h += '<td>' + (o.dashActive && i === 1 ? '<span class="dash" title="--：无值">--</span>' : r.active) + '</td>';
+  if (!o.hideOps) {
+    if (o.opsDisabled && i === 0) {
+      h += '<td><span class="op-link">详情</span>&nbsp; <span class="op-link disabled" title="应用中存在运行中任务，暂不可停用">停用</span>&nbsp; 更多▾</td>';
+    } else {
+      h += '<td><span class="op-link">详情</span>&nbsp; 更多▾</td>';
+    }
+  } else {
+    h += '';
+  }
+  h += '<td></td></tr>';
+  return h;
+}
+function tableHtml(rows, o) {
+  o = o || {};
+  var h = '<div class="table-wrap">';
+  if (o.toasts) h += o.toasts;
+  h += '<table><thead><tr>';
+  if (!o.hideCheck) h += '<th style="width:32px">' + (o.half ? '▣' : '☐') + '</th>';
+  h += '<th style="width:130px">应用 ID ⧉' + tag(o.tagId) + '</th><th>应用</th><th style="width:120px">所属租户 / 成员</th>' +
+    '<th style="width:110px">关联网关' + tag(o.tagGw) + '</th><th style="width:110px">状态' + tag(o.tagStatus) + '</th>' +
+    '<th style="width:130px">最近活跃 ▼' + tag(o.tagActive) + '</th>' +
+    (o.hideOps ? '' : '<th style="width:120px">操作' + tag(o.tagOps) + '</th>') +
+    '<th style="width:36px">⚙' + tag(o.tagCol) + '</th></tr></thead><tbody>';
+  if (o.skeleton) {
+    for (var k = 0; k < 6; k++) {
+      h += '<tr><td><span class="sk short"></span></td><td><span class="sk mid"></span></td><td><span class="sk long"></span></td><td><span class="sk mid"></span></td><td><span class="sk mid"></span></td><td><span class="sk short"></span></td><td><span class="sk mid"></span></td><td><span class="sk short"></span></td><td></td></tr>';
+    }
+  } else {
+    rows.forEach(function (r, i) { h += rowHtml(r, i, o); });
+  }
+  h += '</tbody></table>';
+  if (o.overlay) h += '<div class="overlay"><div class="overlay-box"><span class="spinner"></span>' + o.overlay + '</div></div>';
+  if (o.panel) h += o.panel;
+  h += '</div>';
+  if (o.after) h += o.after;
+  return h;
+}
+function tag(n) { return n ? '<span class="tag" data-n="' + n + '">' + n + '</span>' : ''; }
+function pager(total, cur, lastOff, tagNum) {
+  return '<div class="pager">共 ' + total + ' 条' +
+    ' <span class="pg-box on">20</span><span class="pg-box">50</span><span class="pg-box">100</span> 条/页' +
+    ' <span class="pg-box' + (lastOff ? ' off' : '') + '">◀</span>' +
+    ' <span class="pg-box on">' + cur + '</span>' +
+    (lastOff ? '' : ' <span class="pg-box">2</span><span class="pg-box">3</span><span>…</span><span class="pg-box">7</span>') +
+    ' <span class="pg-box' + (lastOff ? ' off' : '') + '">▶</span>' +
+    ' 跳至 <span class="pg-box">__</span> 页' + tag(tagNum) + '</div>';
+}
+/* ===== 状态视图定义（后续追加） ===== */
+var VIEWS = {};
+function meta(name, trig, expect) {
+  return '<div class="state-meta"><b>状态：</b>' + name + '　<b>触发：</b>' + trig + '　<b>预期：</b>' + expect + '</div>';
+}
+function title() { return '<div class="page-title">接入应用列表</div>'; }
+
+/* ===== 0 正常态 ===== */
+VIEWS['normal'] = {
+  label: '正常态',
+  render: function () {
+    return meta('正常态（基础原型已确认）', '默认进入：有数据、无筛选项', '完整骨架，不额外叠加任何状态') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0, '1') +
+      filterRow() + chipRow([['关键词', '支付网关'], ['状态', '运行中'], ['时间', '近 7 天']], true, '2') +
+      actionRow({ batchTip: true, tag: '3' }) +
+      tableHtml(ROWS, { hover: true, opsDisabled: true, tagId: '4', tagStatus: '5', tagOps: '6' }) +
+      pager(128, 1, false, '7');
+  },
+  legend: {
+    1: '§2.2 状态计数卡任意时刻仅一张选中；「处理中」带动态标识 ⟳。',
+    2: '§2.4 已选条件 chip 可单独移除；含「清空筛选」。',
+    3: '§2.5 普通操作常驻；批量按钮仅批量模式开启后出现。',
+    4: '§4.4 主列=资源 ID，常驻链接色，支持复制（⧉）。',
+    5: '§4.6 状态徽标：处理中带 ⟳，已排程带 ⏰ + 计划时间。',
+    6: '§4.5 行内操作最多 3 个：详情平铺，其余收进更多▾；存在运行中任务时「停用」置灰并悬浮原因全文。',
+    7: '§4.2 分页 20/50/100 三档 + 跳页；条件变更页码回 1。'
+  }
+};
+
+/* ===== 1-1 字段空值 ===== */
+VIEWS['empty-value'] = {
+  label: '1-1 字段空值',
+  render: function () {
+    var rows = JSON.parse(JSON.stringify(ROWS));
+    rows[0].gw = '--'; rows[0].tenant = '租户 A · 未绑定';
+    return meta('1-1 数据缺失 · 字段空值', '字段无值：关联网关为空 / 未绑定；最近活跃无值', '纯数据字段显示「--」；关联对象显示「未绑定」引导文案且不可点击') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([['状态', '全部']], true) + actionRow({}) +
+      tableHtml(rows, { tagGw: '1', tagActive: '2', dashActive: true, tagOps: '3' });
+  },
+  legend: {
+    1: '§1 第 1 条 空值口径：纯数据字段无值显示「--」；关联对象无值显示引导文案（未绑定 / 未关联），不用裸「--」。',
+    2: '§1 第 1 条：最近活跃无值同样显示「--」，不留空、不显示 0。',
+    3: '§4.4 关联列有值可点（链接色）；无值引导文案不可点击（悬浮提示原因）。'
+  }
+};
+
+/* ===== 1-2 无数据空态 ===== */
+VIEWS['empty-no-data'] = {
+  label: '1-2 无数据空态',
+  render: function () {
+    return meta('1-2 数据缺失 · 无数据空态', '没有任何数据，且页面级筛选条件全部为空', '说明这是什么列表 + 主操作引导；不出现筛选 chip / 批量按钮；不显示「无数据」以外的错误引导') +
+      title() + statRow({ all: '0', run: '0', stop: '0', err: '0', proc: '0' }, 0, '1') +
+      filterRow() + chipRow([], false) + actionRow({}) +
+      '<div class="empty-box"><div class="empty-icon"></div><div class="empty-title">还没有接入应用</div>' +
+      '<div class="empty-desc">接入应用后，可在这里查看运行状态、关联网关与最近活跃时间</div>' +
+      '<div class="empty-actions"><div class="btn btn-primary">＋ 新增接入</div></div>' + tag('2') + '</div>' +
+      pager(0, 1, true, '3');
+  },
+  legend: {
+    1: '§2.2 无数据时各状态计数为 0（计数口径含当前筛选）。',
+    2: '§1 第 2 条 无数据空态：说明这是什么列表 + 主操作引导（「新增接入」）；只在筛选条件全部为空时出现。',
+    3: '§4.2 共 0 条，分页控件置灰。'
+  }
+};
+
+/* ===== 1-3 无结果空态 ===== */
+VIEWS['empty-no-result'] = {
+  label: '1-3 无结果空态',
+  render: function () {
+    return meta('1-3 数据缺失 · 无结果空态', '有数据，但当前筛选条件查不到', '展示生效条件 chip + 「清空筛选」；禁止「去创建 / 新增接入」类引导') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 1) +
+      filterRow() + chipRow([['关键词', '支付网关'], ['状态', '运行中'], ['时间', '近 7 天']], true, '1') +
+      actionRow({}) +
+      '<div class="empty-box"><div class="empty-icon"></div><div class="empty-title">没有找到符合条件的应用</div>' +
+      '<div class="empty-desc">当前生效条件：关键词「支付网关」· 状态「运行中」· 时间「近 7 天」</div>' +
+      '<div class="empty-actions"><div class="btn btn-default">清空筛选</div></div>' + tag('2') + '</div>';
+  },
+  legend: {
+    1: '§2.4 已选条件 chip 全部展示，逐个可删；「清空筛选」保留。',
+    2: '§1 第 2 条 无结果空态：展示当前生效条件 + 「清空筛选」，禁止出现「去创建」类引导。'
+  }
+};
+
+/* ===== 2-1 数据超长 ===== */
+VIEWS['overlong'] = {
+  label: '2-1 数据超长',
+  render: function () {
+    return meta('2-1 数据超长', '名称 / 副标题取业务上限 2~3 倍；已选条件值超长', '单行截断 + hover 全文；chip 超长换行不溢出；表格列不被长内容撑爆') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() +
+      chipRow([['关键词', '支付网关·华东生产环境主链路备用通道异常重试任务失败告警（超长关键词示例）'], ['负责人', '张三、李四、王五、赵六、钱七、孙八、周九、吴十（超长多选）']], true, '1') +
+      actionRow({}) +
+      tableHtml(ROWS, { longName: true, tagId: '2' }) +
+      '<div class="note" style="margin-top:6px">注：表格副标题与主体名超长时单行截断「…」，悬停显示全文（title / tooltip）；列宽不被撑爆。</div>' +
+      pager(128, 1, false);
+  },
+  legend: {
+    1: '§2.4 / §4.4 已选条件 chip 超长换行（flex-wrap）；不横向溢出画布。',
+    2: '§4.4 超长内容行内截断（…），hover 出 tooltip 显示全文；列宽固定或自适应，不被长内容撑爆。'
+  }
+};
+/* ===== 3-1 首次加载 ===== */
+VIEWS['loading-first'] = {
+  label: '3-1 首次加载',
+  render: function () {
+    return meta('3-1 加载与失败 · 首次加载', '首次进入页面、尚无任何数据', '骨架屏占位（统计卡 + 表格行）；不显示空态，不显示旧数据') +
+      title() + statRow(null, 0, '1') + filterRow() + chipRow([], false) + actionRow({}) +
+      tableHtml([], { skeleton: true }) +
+      '<div class="note" style="margin-top:8px">骨架屏：行占位块代替真实数据，不自称设计内容；加载完成后整体替换为列表。</div>' + tag('2');
+  },
+  legend: {
+    1: '§4.3 首次加载：状态计数卡与表格均显示占位（骨架屏）。',
+    2: '§4.3 首次加载显示骨架屏；加载期间不出现空态文案（避免闪烁误判）。'
+  }
+};
+
+/* ===== 3-2 条件变更局部 loading ===== */
+VIEWS['loading-refresh'] = {
+  label: '3-2 局部加载',
+  render: function () {
+    return meta('3-2 加载与失败 · 条件变更局部 loading', '修改筛选条件 / 翻页 / 切状态卡', '保留旧数据 + 局部 loading 遮罩；加载期间行内操作与批量按钮禁用') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 1) +
+      filterRow() + chipRow([['关键词', '支付网关'], ['状态', '运行中']], true) +
+      actionRow({ dim: true }) +
+      tableHtml(ROWS, { overlay: '加载中…', opsDisabled: true, tagOps: '1' }) +
+      '<div class="note" style="margin-top:8px">局部 loading 覆盖列表区，旧数据仍可见；筛选项与分页保持当前选择。</div>' + tag('2');
+  },
+  legend: {
+    1: '§4.5 加载期间行内操作与批量按钮禁用（置灰，不响应点击）。',
+    2: '§4.3 条件变更保留旧数据 + 局部 loading；失败时转错误态（见 3-3）；未要求不显示全页遮罩。'
+  }
+};
+
+/* ===== 3-3 加载失败 ===== */
+VIEWS['load-fail'] = {
+  label: '3-3 加载失败',
+  render: function () {
+    return meta('3-3 加载与失败 · 加载失败', '接口请求失败 / 超时', '错误态：失败说明 + 重试；与空态区分（不显示「暂无数据」与创建引导）') +
+      title() + statRow({ all: '--', run: '--', stop: '--', err: '--', proc: '--' }, 0) +
+      filterRow() + chipRow([['关键词', '支付网关'], ['状态', '运行中']], true) + actionRow({}) +
+      '<div class="error-box"><div class="empty-icon"></div><div class="empty-title">加载失败</div>' +
+      '<div class="empty-desc">数据请求超时（错误码 E-5021），请稍后重试；当前筛选条件已保留</div>' +
+      '<div class="empty-actions"><div class="btn btn-default">重新加载</div></div>' + tag('1') + '</div>' +
+      '<div class="note" style="margin-top:8px">失败态不展示空态引导，不自动重试无限循环。</div>' + tag('2');
+  },
+  legend: {
+    1: '§4.3 加载失败错误态 + 「重试」按钮；与空态区分（不说「暂无数据」）。',
+    2: '§4.3 失败后保留筛选条件，便于直接重试；不把失败当空数据。'
+  }
+};
+
+/* ===== 4-1 数量边界 ===== */
+VIEWS['boundary'] = {
+  label: '4-1 数量边界',
+  render: function () {
+    return meta('4-1 数量边界', '结果恰好 1 条（0 条 = 空态；满页 20/50/100；多页 = 分页 + 跳页）', '1 条时正常展示表格，分页「共 1 条」且上下页置灰') +
+      title() + statRow({ all: '1', run: '1', stop: '0', err: '0', proc: '0' }, 0, '1') +
+      filterRow() + chipRow([], false) + actionRow({}) +
+      tableHtml([ROWS[0]], { hover: true, tagId: '2' }) + pager(1, 1, true, '3') +
+      '<div class="note" style="margin-top:6px">居量边界：0 条 → 1-2 / 1-3 空态；满页 = 20 / 50 / 100 档；多页 → 分页 + 跳页（多页回第一页由条件变更触发）。</div>';
+  },
+  legend: {
+    1: '§2.2 计数卡跟随当前结果真实计数（1 条）。',
+    2: '§4.4 只有 1 条时列宽与冻结列组不变，不因数据少而改变骨架。',
+    3: '§4.2 共 1 条时上下页控件置灰，条/页切换保留；条件变更页码回 1。'
+  }
+};
+
+/* ===== 4-2 批量勾选 ===== */
+VIEWS['batch'] = {
+  label: '4-2 批量勾选',
+  render: function () {
+    return meta('4-2 数量边界 · 批量勾选', '进入批量模式：已选部分行（本页半选 + 跳页保留已选）', '批量条常显已选 N 条；表头半选态；批量时隐藏行内操作列') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) +
+      '<div class="batch-bar"><span>已选 3 条（含跳页保留 1 条）</span>' +
+      '<div class="btn btn-default">批量启停</div><div class="btn btn-default">批量删除</div>' +
+      '<div class="btn btn-text">取消选择</div>' + tag('1') + tag('2') + '</div>' +
+      tableHtml(ROWS, { hideOps: true, checked: [0, 2], half: true }) +
+      '<div class="note" style="margin-top:8px">改筛选条件 / 翻页后已选仍保留，批量条常显「已选 N 条」；执行成功自动清空勾选。</div>' + tag('3') + pager(128, 1, false);
+  },
+  legend: {
+    1: '§8 批量模式：批量条常显已选 N 条（含跳页保留），执行成功自动清空勾选。',
+    2: '§4.5 批量时隐藏行内操作列（不可行内执行批量）。',
+    3: '§8 勾选翻页 / 改条件保留；表头全选框支持未选 / 全选 / 半选三态。'
+  }
+};
+
+/* ===== 4-3 列设置 ===== */
+VIEWS['column-setting'] = {
+  label: '4-3 列设置',
+  render: function () {
+    var cols = ['☐ 勾选', '应用 ID（主列 · 冻结）', '应用（主体）', '所属租户 / 成员', '关联网关', '状态', '最近活跃', '操作（冻结）'];
+    var panel = '<div class="column-panel"><h4>列设置（≥8 列 · 勾选显隐 / 排序）</h4>';
+    cols.forEach(function (c, i) { panel += '<label><input type="checkbox" ' + (i !== 3 ? 'checked' : '') + '> ' + c + '</label>'; });
+    panel += '<div class="cp-foot"><div class="btn btn-text">重置</div><div class="btn btn-default">确定</div>' + tag('2') + '</div></div>';
+    return meta('4-3 数量边界 · 列设置', '表格列数 ≥ 8 列（本页 9 列），点击表头 ⚙', '列设置面板：勾选显隐 / 排序 + 重置 / 确定；偏好记忆；冻结列组不随意变') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) + actionRow({}) +
+      tableHtml(ROWS, { tagCol: '1', panel: panel }) +
+      '<div class="note" style="margin-top:8px">列设置偏好本地记忆；重置恢复默认列集；冻结列组范围以结构清单确认口径为准。</div>' + tag('3');
+  },
+  legend: {
+    1: '§4.4 列数 ≥ 8 列必须提供列设置入口（⚙）；未确认列集的列不默认展示。',
+    2: '§4.4 列设置：勾选显隐 / 拖动排序 + 重置 / 确定；偏好记忆下次进入生效（REQ-20 TC-03）。',
+    3: '§4.4 冻结列组：左侧行识别列组（从首列到名称列）+ 右侧操作列；列设置不改冻结列组口径。'
+  }
+};
+/* ===== 5-1 表单校验失败 ===== */
+VIEWS['validation'] = {
+  label: '5-1 校验失败',
+  render: function () {
+    var h = meta('5-1 校验与受限 · 校验失败', '提交「新增接入」表单时必填缺失 / 格式错误', '逐字段红字提示 + 定位第一个错误 + 已填内容不清空') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) + actionRow({}) +
+      tableHtml(ROWS, {}, {});
+    h += '<div class="modal-mask"><div class="modal"><div class="modal-head">新增接入 <span style="color:#AAA">✕</span></div>' +
+      '<div class="modal-body">' +
+      '<div class="form-row"><div class="form-label"><span class="req">*</span>应用名称</div><div class="form-ctl">' +
+      '<div class="input error">（未填写）</div><div class="err-msg">请输入应用名称' + tag('1') + '</div></div></div>' +
+      '<div class="form-row"><div class="form-label"><span class="req">*</span>申请 ID</div><div class="form-ctl">' +
+      '<div class="input error filled">APP-20261216-00A（含下划线）</div><div class="err-msg">仅支持字母、数字、连字符</div></div></div>' +
+      '<div class="form-row"><div class="form-label">回调地址</div><div class="form-ctl">' +
+      '<div class="input filled">https://pay.example.com/callback</div><div class="hint">已填内容保留，不清空</div></div></div>' +
+      '<div class="form-row"><div class="form-label">负责人</div><div class="form-ctl">' +
+      '<div class="input filled">张三 <span class="caret" style="margin-left:auto">▾</span></div></div></div>' +
+      '</div><div class="modal-foot"><div class="btn btn-default">取消</div><div class="btn btn-primary">提 交</div>' + tag('2') + '</div></div></div>';
+    h += '<div class="note" style="margin-top:8px">提交时定位到第一个错误字段（应用名称），逐字段错误文案独立；已填内容不清空。</div>' + tag('3');
+    return h;
+  },
+  legend: {
+    1: '§6.3 / REQ-24 必填缺失：字段级红字提示 + 定位第一个错误字段。',
+    2: '§6.4 校验失败保留已填内容；提交后不关闭弹窗。',
+    3: '§6.3 错误文案具体且字段级独立（不只提示「表单有误」）；错误字段红框标识。'
+  }
+};
+
+/* ===== 5-2 置灰与请求中 ===== */
+VIEWS['disabled'] = {
+  label: '5-2 置灰 / 请求中',
+  render: function () {
+    return meta('5-2 校验与受限 · 置灰与请求中', '操作不可用（无已选数据 / 运行中任务）/ 请求提交中', '置灰 + 悬浮原因全文（禁裸置灰）；请求中按钮 loading 禁用防重复提交') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) + actionRow({ dim: true }) +
+      '<div class="note" style="margin-top:-4px;margin-bottom:8px">悬停置灰「导出」/行内「停用」可看原因全文（title 属性）；禁止无任何提示的裸置灰。</div>' + tag('1') +
+      tableHtml(ROWS, { opsDisabled: true }) +
+      '<div style="display:flex;gap:10px;margin-top:10px;align-items:center">' +
+      '<div class="btn btn-default btn-disabled" title="暂无已选数据，勾选后才能导出">导出</div>' +
+      '<div class="btn btn-disabled"><span class="spinner"></span>提交中…</div>' + tag('2') + '</div>' +
+      '<div class="note" style="margin-top:8px">请求中按钮 loading 且禁用，防重复提交；请求返回后恢复。</div>' + tag('3');
+  },
+  legend: {
+    1: '§5 / §6.3 置灰：当前数据应能做但暂时不能执行；必须悬浮提示原因全文，禁裸置灰。',
+    2: '§6.4 / REQ-30 请求中按钮 loading 禁用，防重复提交。',
+    3: '§6.4 请求返回后恢复可点；失败按错误反馈处理，不静默丢弃。'
+  }
+};
+
+/* ===== 6-1 逐字确认 ===== */
+VIEWS['confirm-danger'] = {
+  label: '6-1 逐字确认',
+  render: function () {
+    var h = meta('6-1 徽标与反馈 · 逐字输入确认', '删除等不可逆操作（高危）', '弹窗：对象 + 影响 + 不可逆说明；逐字输入确认，不符时确认按钮禁用；文案禁「危险」定性字样') +
+      title() + statRow({ all: '128', run: '86', stop: '24', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) + actionRow({}) + tableHtml(ROWS, {});
+    h += '<div class="modal-mask"><div class="modal"><div class="modal-head">删除应用 <span style="color:#AAA">✕</span></div>' +
+      '<div class="modal-body">' +
+      '<p style="margin-bottom:8px">将删除应用 <b>APP-20261201-001（交易中台 · 支付核心）</b>。</p>' +
+      '<p style="margin-bottom:8px">删除后其网关绑定关系与运行数据将不可恢复，影响 3 个已接入服务。' + tag('1') + '</p>' +
+      '<div class="hint" style="margin-bottom:6px">请输入应用名称 APP-20261201-001 以确认删除：</div>' +
+      '<div class="input error filled">APP-20261201' + tag('2') + '</div>' +
+      '<div class="err-msg">与对象名称不一致，请完整输入 APP-20261201-001</div>' +
+      '</div><div class="modal-foot"><div class="btn btn-default">取消</div>' +
+      '<div class="btn btn-disabled" title="输入与对象名称一致后才可确认">确认删除</div>' + tag('3') + '</div></div></div>';
+    return h;
+  },
+  legend: {
+    1: '§10.3 不可逆操作确认：说明对象 + 影响 + 不可恢复；全界面禁「危险」定性字样。',
+    2: '§10.3 逐字输入对象名称确认；文案不符时提示差异。',
+    3: '§10.3 输入不符时确认按钮禁用（不弹第二个确认框）；取消不执行。'
+  }
+};
+
+/* ===== 6-2 成功 / 部分成功 ===== */
+VIEWS['feedback'] = {
+  label: '6-2 成功 / 部分成功',
+  render: function () {
+    return meta('6-2 徽标与反馈 · 成功与部分成功', '操作执行完成：全部成功 / 部分失败', '成功提示 = 动作 + 对象 + 结果；部分成功 = 成功 n / 失败 m + 失败原因') +
+      title() + statRow({ all: '128', run: '87', stop: '23', err: '10', proc: '8' }, 0) +
+      filterRow() + chipRow([], false) +
+      '<div class="toast"><span class="ico"></span><div><div class="t-title">已启用应用 APP-20261210-007</div>' +
+      '<div>操作已生效，网关同步完成</div></div>' + tag('1') + '</div>' +
+      '<div class="toast"><span class="ico"></span><div><div class="t-title">批量启停完成：成功 2 个，失败 1 个</div>' +
+      '<div>失败：APP-20261202-014（关联网关不可达，稍后重试）</div></div>' + tag('2') + '</div>' +
+      actionRow({}) + tableHtml(ROWS, { tagStatus: '3', hover: true }) + pager(128, 1, false);
+  },
+  legend: {
+    1: '§10.2 / REQ-37 成功提示：动作 + 对象 + 结果，一眼可知发生了什么。',
+    2: '§10.3 / REQ-35 部分成功：成功 n / 失败 m + 逐条失败原因（对象 + 原因），不合并成「操作完成」。',
+    3: '§4.6 / REQ-22 状态变更即时同步列表徽标（处理中带 ⟳ / 排程 ⏰ + 计划时间）。'
+  }
+};
+
+/* ===== 渲染与切换 ===== */
+var ORDER = ['normal', 'empty-value', 'empty-no-data', 'empty-no-result', 'overlong',
+  'loading-first', 'loading-refresh', 'load-fail', 'boundary', 'batch', 'column-setting',
+  'validation', 'disabled', 'confirm-danger', 'feedback'];
+
+function select(key) {
+  if (!VIEWS[key]) return;
+  var view = VIEWS[key];
+  var content = document.getElementById('content');
+  content.innerHTML = view.render();
+  Array.prototype.forEach.call(content.querySelectorAll('.tag[data-n]'), function (t) {
+    var n = t.getAttribute('data-n');
+    if (view.legend && view.legend[n]) t.setAttribute('data-tip', view.legend[n]);
+  });
+  var grid = document.getElementById('annoGrid');
+  grid.innerHTML = '';
+  Object.keys(view.legend || {}).forEach(function (n) {
+    grid.innerHTML += '<div class="note"><span class="tag">' + n + '</span> ' + view.legend[n] + '</div>';
+  });
+  document.getElementById('annoTitle').textContent = '标注图例 · ' + view.label + '（悬停页内编号可看条款文案）';
+  var zero = key === 'empty-no-data';
+  var one = key === 'boundary';
+  document.getElementById('cntAll').textContent = zero ? '0' : (one ? '1' : '128');
+  document.getElementById('cntA').textContent = zero ? '0' : (one ? '1' : '52');
+  document.getElementById('cntB').textContent = zero ? '0' : (one ? '0' : '36');
+  document.getElementById('cntC').textContent = zero ? '0' : (one ? '0' : '40');
+  Array.prototype.forEach.call(document.querySelectorAll('.state-tab'), function (b) {
+    b.classList.toggle('on', b.getAttribute('data-key') === key);
+  });
+}
+
+(function init() {
+  var tabs = document.getElementById('stateTabs');
+  ORDER.forEach(function (key) {
+    var b = document.createElement('button');
+    b.className = 'state-tab'; b.setAttribute('data-key', key); b.textContent = VIEWS[key].label;
+    b.onclick = function () { select(key); };
+    tabs.appendChild(b);
+  });
+  var hash = (location.hash || '').replace('#', '');
+  select(VIEWS[hash] ? hash : 'normal');
+})();
+</script>
+</body>
+</html>
