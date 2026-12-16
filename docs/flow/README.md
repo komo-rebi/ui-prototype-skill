@@ -8,6 +8,7 @@
 
 | 版本 | 日期 | 类型 | 一句话增量 | 快照 |
 |---|---|---|---|---|
+| [v2.2.7](flow-v2.2.7.md) | 2026-12-16 | 维护机制 | 流程本体无变化（沿用 v2.2.4 图）；接通自动预检：GitHub Actions `.github/workflows/check.yml` + 本地 pre-push hook | [flow-v2.2.7.md](flow-v2.2.7.md) |
 | [v2.2.6](flow-v2.2.6.md) | 2026-12-15 | 维护机制 | 流程本体无变化（沿用 v2.2.4 图）；留存加固：skill 文本指纹锁 + HTML 版本断言 + CI 文件备妥（待启用） | [flow-v2.2.6.md](flow-v2.2.6.md) |
 | [v2.2.5](flow-v2.2.5.md) | 2026-12-15 | 维护机制 | 流程本体无变化（沿用 v2.2.4 图）；建立流程图留存：docs/flow 快照 + check 断言 + README 流程图 + git tag | [flow-v2.2.5.md](flow-v2.2.5.md) |
 | [v2.2.4](flow-v2.2.4.md) | 2026-12-15 | 流程细节对齐 | 新增 screenshots/ 落盘目录；单工序降级行补两道闸门；待确认要点三处标注 A/B/C；任务书交付口径对齐 §5.1；4.2 改名「核对结果处置分级」；B0 注明对应框架确认 | [flow-v2.2.4.md](flow-v2.2.4.md) |
@@ -35,7 +36,7 @@
    - 索引表第一行 = CHANGELOG 顶部版本 = `README.md` 标注的版本；
    - `flow-current.html` 存在且含「当前快照 v<最新版本>」；
    - **文本指纹锁**：最新版本快照元信息表里的指纹 = 磁盘上 `skills/ui-prototype/`（除 CHANGELOG.md）的当前指纹；不等 → 说明改了 skill 没升版/没写新快照。
-5. push 后 GitHub Actions 自动再跑一遍 check，红叉即在远端拦下（workflow 文件备在 `docs/ci/check.yml`，**待启用**：`gh auth refresh -s workflow` 后移到 `.github/workflows/check.yml`）。
+5. push 后 GitHub Actions（`.github/workflows/check.yml`）自动再跑一遍 check，红叉即在远端拦下。
 6. 本地兜底：`.githooks/pre-push`（每台克隆一次 `git config core.hooksPath .githooks`，本仓库已配）—— `git push` 前自动跑 `check`，失败直接拦下；与 CI 可并存。
 
 > 「细枝末节都算」所以不用再判断「这版算不算流程变更」：**每版都要有快照**，没变就写一行沿用。

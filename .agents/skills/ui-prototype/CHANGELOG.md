@@ -2,12 +2,17 @@
 
 > 本地开发版（唯一编辑点）：`Desktop/原型设计/skills/ui-prototype/`
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
-> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（GitHub Actions 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
+> 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
+
+## v2.2.7（2026-12-16）
+- **GitHub Actions 启用**：`docs/ci/check.yml` 移入 `.github/workflows/check.yml`，push main / PR / 手动触发自动跑 `node bin/cli.mjs check`（补「没人手动跑 check」的缺口）。先决：gh token 加 `workflow` scope（设备码授权 `https://github.com/login/device`）
+- **本地 pre-push hook**：`.githooks/pre-push`（`git config core.hooksPath .githooks`，本仓库已配）—— `git push` 前自动跑 `check`，失败阻止推送；与 CI 并存
+- 本轮未动 skill 运行文本，流程本体同 v2.2.4（指纹仍 37b761369b72）
 
 ## v2.2.6（2026-12-15）
 - **流程图留存加固：防「改了没升版」**（本轮不改 skill 运行文本，流程本体无变化）：`check` 新增 **skill 文本指纹锁** —— 指纹 = `skills/ui-prototype/`（除 `CHANGELOG.md`）全部文件排序拼接的 sha256 前 12 位；最新版本快照元信息表必须写 `skill 文本指纹` 行，磁盘指纹 ≠ 记录 → check 失败并提示走发版流程（升版 + 新建快照 + 索引/README/HTML 同步）。新增 `node bin/cli.mjs fingerprint` 打印当前指纹
 - **HTML 版版本断言**：`check` 断言 `docs/flow/flow-current.html` 含「当前快照 v<最新版本>」（此前只查文件存在，HTML 里的版本胶囊手写漏改不拦）
-- **GitHub Actions（待启用）**：workflow 文件备在 `docs/ci/check.yml`，push main / PR 自动跑 `node bin/cli.mjs check`（补「没人手动跑 check」的缺口）。启用：`gh auth refresh -s workflow`（浏览器确认一次）→ `mkdir -p .github/workflows && git mv docs/ci/check.yml .github/workflows/check.yml` → 提交推送（本机 token 缺 `workflow` scope 时 GitHub 直接拒收 `.github/workflows/` 路径）
+- **GitHub Actions（v2.2.7 已启用）**：workflow 文件现位于 `.github/workflows/check.yml`，push main / PR 自动跑 `node bin/cli.mjs check`（补「没人手动跑 check」的缺口）。启用：`gh auth refresh -s workflow`（浏览器确认一次）→ `mkdir -p .github/workflows && git mv docs/ci/check.yml .github/workflows/check.yml` → 提交推送（本机 token 缺 `workflow` scope 时 GitHub 直接拒收 `.github/workflows/` 路径）
 - `docs/flow/README.md` §二 元信息必填项加「skill 文本指纹」、§三 维护规则补三条（指纹锁 / HTML 标注 / CI）
 
 ## v2.2.5（2026-12-15）
