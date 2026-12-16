@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.10**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 流程本体无变化，补规则口径「按需查看，不平铺」（清单一行一条、状态页状态入口切换一次一个状态）· `list-ux-rules.md` §1 第 6 条；v2.2.10 流程本体无变化，冻结列口径改硬 + CI 升级 actions v5 / node 22；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.10.md`](docs/flow/flow-v2.2.10.md)）
+**当前流程图快照：v2.2.11**（流程本体变化：v2.2.11 新增「交互实体清单」闸门——PRD 模块 10《交互实体清单》（页面/弹窗/提示层/侧滑抽屉）作为低保真硬输入与销项表，Step 0 建底表、Step 1 校验、Step 3 分派、Step 4 逐实体画、Step 5 先销项 0 漏、Step 7 按实体派生，单工序画前新增闸门（`wireframe.md` §0.6）；v2.2.8 新增「状态派生」——六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 补按需查看、不平铺；v2.2.10 冻结列口径改硬 + CI 升级；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.11.md`](docs/flow/flow-v2.2.11.md)）
 
 ```mermaid
 flowchart TD
@@ -17,22 +17,23 @@ flowchart TD
   Q1 -- "未基线 / ≤5 / L1" --> W0
 
   subgraph ORC["8 步编排主流程 — workflow.md"]
-    S0["Step 0 接收清点<br/>产物：分片清单摘要"]
-    S1["Step 1 就绪判定（readiness.md 六维 A-F）<br/>产物：《就绪判定报告》<br/>存疑 → §三 分 A/B/C 记入待确认要点"]
+    S0["Step 0 接收清点<br/>切片 + PRD 模块 10《交互实体清单》<br/>产物：分片摘要 + 交互实体销项底表"]
+    S1["Step 1 就绪判定（readiness.md 六维 A-F）<br/>维度 A 校验《交互实体清单》完整<br/>产物：《就绪判定报告》<br/>存疑 → §三 分 A/B/C 记入待确认要点"]
     S2["Step 2 缺口沟通循环<br/>缺什么+建议补法 · 复跑受影响片<br/>⚠ 不许 agent 自宣布就绪"]
-    S3["Step 3 分组排序（orchestration.md §一）<br/>全局片 → B0 底座 · 页面聚合 · 并行 ≤4<br/>产物：《待办清单》+ 落盘位置"]
-    S4["Step 4 派发低保真（orchestration.md §三 + wireframe.md）<br/>主 agent 先产公共资产包 → subagent ≤4 → 回收机械检查<br/>交付：lofi-页面.html + 同名 .png（screenshots/）+ 待确认要点"]
-    S5["Step 5 汇总核对（orchestration.md §四）<br/>逐片×验证点 · §4.2 核对结果处置分级<br/>产物：《低保真核对报告》"]
-    S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 分级待确认要点<br/>闸门：用户认可改动 = 基础原型确认（状态派生前提）"]
-    S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>逐页出《状态清单》一行一条 → 状态派生页 lofi-页面-states.html（状态入口切换，一次一个状态，不平铺）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
+    S3["Step 3 分组排序（orchestration.md §一）<br/>全局片 → B0 底座 · 页面聚合 · 并行 ≤4<br/>每个非「无原型+原因」实体 → 唯一批次<br/>产物：《待办清单》+ 落盘位置"]
+    S4["Step 4 派发低保真（orchestration.md §三 + wireframe.md）<br/>主 agent 先产公共资产包 → subagent ≤4（任务书带本批实体）→ 机械检查<br/>交付：逐实体画布 + lofi-页面.html + 同名 .png + 待确认要点"]
+    S5["Step 5 汇总核对（orchestration.md §四）<br/>先逐行销项《交互实体销项表》0 漏，再逐片×验证点 · §4.2 处置分级<br/>产物：《低保真核对报告》"]
+    S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 销项表 + 分级待确认要点<br/>闸门：用户认可改动 = 基础原型确认（状态派生前提）"]
+    S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>按实体逐行（页面/弹窗/提示层/抽屉）出《状态清单》→ 状态派生页（状态入口切换，一次一个状态，不平铺）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
     S8["Step 8 高保真 + 双验收<br/>五层地图 + page-templates + linear-tokens + tokens-mother.js<br/>C spec-acceptance §2-4 + E acceptance.md 双 PASS → 交付"]
   end
 
-  subgraph SGL["单工序（无切片）— PRD 模块 10 页面清单"]
+  subgraph SGL["单工序（无切片）— PRD 模块 10《交互实体清单》"]
     W0["落位确认：prototype/（用户确认）"]
+    G0{"闸门〇 · 交互实体清单（wireframe.md §0.6）<br/>清单齐（页面/弹窗/提示层/侧滑抽屉）· 逐行定待补/无原型+原因<br/>无表/漏列 → 回上游补表，不凭正文猜"}
     G1{"闸门一 · 框架确认（wireframe.md §0.5）<br/>五问：① 一级菜单与本期范围 ② 子菜单 ③ 顶栏元素 ④ 导航能否收起 ⑤ 表格横滚 + 固定列范围"}
-    G2{"闸门二 · 结构×规范对照表（wireframe.md §1）<br/>两层基准：项目规范优先 + list-ux-rules.md 始终适用<br/>出齐前不写一行 HTML"}
-    WA["A 低保真线框<br/>交付三件套：lofi-页面.html + 同名 .png + README 对照表"]
+    G2{"闸门二 · 结构×规范对照表（wireframe.md §1）<br/>按实体出表 · 两层基准：项目规范优先 + list-ux-rules.md 始终适用<br/>出齐前不写一行 HTML"}
+    WA["A 低保真线框<br/>交付四件套：逐实体 HTML + 同名 .png + 《交互实体销项表》 + 待确认要点"]
     WST["A+ 状态派生（wireframe.md §6）<br/>基础原型确认后：状态清单 + lofi-页面-states.html + 同名 .png"]
     WD["D 高保真（五层地图）"]
     WE["E UI 验收（acceptance.md）"]
@@ -56,8 +57,8 @@ flowchart TD
   S5 -- "报告全绿" --> S6
   S6 -- "闸门：用户认可改动" --> S7
   S7 -- "闸门：用户确认状态页 + 定稿" --> S8
-  W0 --> G1 --> G2 --> WA --> WST --> WD --> WE
-  WA -. "回挂 PRD 模块 10「附原型链接：待补」" .-> RBP["PRD 随评审"]
+  W0 --> G0 --> G1 --> G2 --> WA --> WST --> WD --> WE
+  WA -. "回挂 PRD 模块 10《交互实体清单》与原型链接" .-> RBP["PRD 随评审"]
 ```
 
 - 细枝末节版（每步闸门 / 产物 / 条款锚点 + 本版增量）：[`docs/flow/`](docs/flow/README.md)（索引：版本 / 日期 / 一句话增量 / 快照）

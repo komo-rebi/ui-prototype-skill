@@ -4,6 +4,12 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.11（2026-12-16）
+- **新增「交互实体清单」闸门（防弹窗/提示层/抽屉漏画）**：PRD 模块 10 的《交互实体清单》（编号 / 类型 / 名称 / 触发入口 / 原型文件 / 状态）成为低保真硬输入与销项表——四类实体：页面 / 弹窗 / 提示层 / 侧滑抽屉。`wireframe.md` 新增 §0.6：无表/漏列先回上游补表不猜；逐行落到 `文件#画布N`；弹窗需含标题/内容/底栏禁用可用态/关闭入口，多步弹窗按步骤画；「标注里提到编号」不算已画；「无原型+原因」原因须经用户确认
+- **结构与交付按实体**：`wireframe.md` §1 按实体各出结构清单；§5.1 三件套 → 四件套（新增《交互实体销项表》，模板 `templates/entity-checklist-template.md`）；§6 状态派生按实体逐行（弹窗/抽屉特殊态不得跳过）
+- **编排与就绪接入**：`workflow.md` Step 0/1/3/4/5/6/7 + 降级表 + 纪律 6；`readiness.md` 维度 A / §二 验证项 / 报告 / 纪律 4；`orchestration.md` §一·7 / 公共资产 / 任务书 / 回收机械检查 / 核对第一步 / 结构级定义；`batch-plan-template.md` / `lofi-report-template.md` 加实体销项；`SKILL.md` description / 流程图 / 单工序入口 / 闸门段 / 工序地图同步；`bin/cli.mjs` check 断言新模板
+- 文档：新增 `docs/flow/flow-v2.2.11.md` + 索引加行 + README / HTML 标注 v2.2.11；流程本体新增 Step 0/1 交互实体清单闸门，Step 5 先实体销项；指纹 → 1528d87182b5
+
 ## v2.2.10（2026-12-16）
 - `list-ux-rules.md` §4.4 冻结列措辞改硬：去掉「通常 1~3 列」，明确**不写死列数**（按能认出一行为准；只冻系统 ID = 返工点）；列组范围**必须经用户确认**并写进结构清单
 - 维护：`.github/workflows/check.yml` 升级 `actions/checkout@v5`、`actions/setup-node@v5`、node 20 → 22（消除 Node.js 20 deprecated 警告）

@@ -79,7 +79,7 @@ if (cmd === 'check') {
   const sk = readFileSync(join(LOCAL, 'SKILL.md'), 'utf-8')
   if (!/^---\nname: ui-prototype\n/.test(sk)) bad.push('SKILL.md frontmatter 缺 name: ui-prototype')
   if (!/^description: .+/m.test(sk)) bad.push('SKILL.md frontmatter 缺 description')
-  for (const f of ['references/workflow.md', 'references/readiness.md', 'references/orchestration.md', 'references/linear-tokens.md', 'references/page-templates.md', 'references/list-ux-rules.md', 'references/acceptance.md', 'references/accept-snippets.md', 'references/wireframe.md', 'references/spec-acceptance.md', 'assets/tokens-mother.js', 'scripts/check-style.mjs', 'scripts/check-specs.mjs', 'templates/wireframe-list.html', 'templates/batch-plan-template.md', 'templates/lofi-report-template.md']) {
+  for (const f of ['references/workflow.md', 'references/readiness.md', 'references/orchestration.md', 'references/linear-tokens.md', 'references/page-templates.md', 'references/list-ux-rules.md', 'references/acceptance.md', 'references/accept-snippets.md', 'references/wireframe.md', 'references/spec-acceptance.md', 'assets/tokens-mother.js', 'scripts/check-style.mjs', 'scripts/check-specs.mjs', 'templates/wireframe-list.html', 'templates/batch-plan-template.md', 'templates/lofi-report-template.md', 'templates/entity-checklist-template.md']) {
     if (!existsSync(join(LOCAL, f))) bad.push(`缺文件 ${f}`)
   }
   for (const f of walk(LOCAL)) {
@@ -141,7 +141,7 @@ if (cmd === 'check') {
     }
   }
   if (bad.length) { console.log('❌ preflight 失败：'); bad.forEach(b => console.log('  ' + b)); process.exit(1) }
-  console.log(`✅ preflight 通过（版本 ${version()}，${walk(LOCAL).length + 1} 个文件）`)
+  console.log('✅ preflight 通过（版本 ' + version() + '，' + (walk(LOCAL).length + 1) + ' 个文件）')
 }
 
 // ---------- fingerprint（打印当前 skill 文本指纹） ----------
