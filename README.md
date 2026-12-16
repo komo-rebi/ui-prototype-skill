@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.9**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 流程本体无变化，补规则口径「按需查看，不平铺」（清单一行一条、状态页状态入口切换一次一个状态）· `list-ux-rules.md` §1 第 6 条；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.9.md`](docs/flow/flow-v2.2.9.md)）
+**当前流程图快照：v2.2.10**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 流程本体无变化，补规则口径「按需查看，不平铺」（清单一行一条、状态页状态入口切换一次一个状态）· `list-ux-rules.md` §1 第 6 条；v2.2.10 流程本体无变化，冻结列口径改硬 + CI 升级 actions v5 / node 22；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.10.md`](docs/flow/flow-v2.2.10.md)）
 
 ```mermaid
 flowchart TD

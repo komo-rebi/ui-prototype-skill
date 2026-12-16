@@ -4,6 +4,11 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.10（2026-12-16）
+- `list-ux-rules.md` §4.4 冻结列措辞改硬：去掉「通常 1~3 列」，明确**不写死列数**（按能认出一行为准；只冻系统 ID = 返工点）；列组范围**必须经用户确认**并写进结构清单
+- 维护：`.github/workflows/check.yml` 升级 `actions/checkout@v5`、`actions/setup-node@v5`、node 20 → 22（消除 Node.js 20 deprecated 警告）
+- 文档：新增 `docs/flow/flow-v2.2.10.md` + 索引加行 + README / HTML 标注 v2.2.10；流程本体无变化；指纹 → c77fc110d77f
+
 ## v2.2.9（2026-12-16）
 - **状态派生补设计原则「按需查看，不平铺」**：`wireframe.md` §6 新增原则块——《状态清单》一行一条（不铺开触发条件 / 条款，用户点名再展开）；状态派生页改「状态入口切换」，一次只显示当前选中的一个状态（默认正常态 / 首个适用），不并排或纵向堆叠所有状态；截图记默认视图（含状态入口），用户点名状态再补截并加状态后缀（`-empty` / `-overlong`）
 - `list-ux-rules.md` §1 新增第 6 条「按需呈现（渐进披露）」：默认只展示当前焦点信息，说明 / 原因 / 全文走 hover 或点击展开，不同时把多种状态摊在一屏
