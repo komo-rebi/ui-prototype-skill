@@ -2,11 +2,11 @@
 
 [![skills.sh](https://skills.sh/b/komo-rebi/ui-prototype-skill)](https://skills.sh/komo-rebi/ui-prototype-skill)
 
-UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片（PRD workspace 原子切片）→ 8 步编排（就绪判定 → 缺口沟通 → 分组排序 → ≤4 agent 并行画低保真 → 逐片核对 → 用户审核 → 定稿 → 高保真双验收）。
+UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片（PRD workspace 原子切片）→ 8 步编排（就绪判定 → 缺口沟通 → 分组排序 → ≤4 agent 并行画低保真 → 逐片核对 → 用户审核 → 状态派生 → 定稿 → 高保真双验收）。
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.7**（流程本体同 v2.2.4，图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1；规则文本增量为 v2.2.4 的 8 处细节对齐（新增 3 · 变化 5），见 [`docs/flow/flow-v2.2.4.md`](docs/flow/flow-v2.2.4.md)）
+**当前流程图快照：v2.2.8**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，本版增量见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)）
 
 ```mermaid
 flowchart TD
@@ -23,8 +23,8 @@ flowchart TD
     S3["Step 3 分组排序（orchestration.md §一）<br/>全局片 → B0 底座 · 页面聚合 · 并行 ≤4<br/>产物：《待办清单》+ 落盘位置"]
     S4["Step 4 派发低保真（orchestration.md §三 + wireframe.md）<br/>主 agent 先产公共资产包 → subagent ≤4 → 回收机械检查<br/>交付：lofi-页面.html + 同名 .png（screenshots/）+ 待确认要点"]
     S5["Step 5 汇总核对（orchestration.md §四）<br/>逐片×验证点 · §4.2 核对结果处置分级<br/>产物：《低保真核对报告》"]
-    S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 分级待确认要点"]
-    S7["Step 7 低保真定稿<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
+    S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 分级待确认要点<br/>闸门：用户认可改动 = 基础原型确认（状态派生前提）"]
+    S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>逐页出《状态清单》六类 → 画 lofi-页面-states.html（只换状态不改结构）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
     S8["Step 8 高保真 + 双验收<br/>五层地图 + page-templates + linear-tokens + tokens-mother.js<br/>C spec-acceptance §2-4 + E acceptance.md 双 PASS → 交付"]
   end
 
@@ -33,12 +33,14 @@ flowchart TD
     G1{"闸门一 · 框架确认（wireframe.md §0.5）<br/>五问：① 一级菜单与本期范围 ② 子菜单 ③ 顶栏元素 ④ 导航能否收起 ⑤ 表格横滚 + 固定列范围"}
     G2{"闸门二 · 结构×规范对照表（wireframe.md §1）<br/>两层基准：项目规范优先 + list-ux-rules.md 始终适用<br/>出齐前不写一行 HTML"}
     WA["A 低保真线框<br/>交付三件套：lofi-页面.html + 同名 .png + README 对照表"]
+    WST["A+ 状态派生（wireframe.md §6）<br/>基础原型确认后：状态清单 + lofi-页面-states.html + 同名 .png"]
     WD["D 高保真（五层地图）"]
     WE["E UI 验收（acceptance.md）"]
   end
 
   subgraph MODES["工序地图（单工序直接触发）"]
     MA["A 低保真线框 · wireframe.md"]
+    MSP["A+ 状态派生 · wireframe.md §6"]
     MC["C 规则验收 · spec-acceptance.md §2-§4"]
     MD["D 高保真实现 · 五层地图"]
     ME["E UI 验收 · acceptance.md"]
@@ -53,8 +55,8 @@ flowchart TD
   S5 -- "否：重派问题批次" --> S4
   S5 -- "报告全绿" --> S6
   S6 -- "闸门：用户认可改动" --> S7
-  S7 -- "闸门：用户确认定稿" --> S8
-  W0 --> G1 --> G2 --> WA --> WD --> WE
+  S7 -- "闸门：用户确认状态页 + 定稿" --> S8
+  W0 --> G1 --> G2 --> WA --> WST --> WD --> WE
   WA -. "回挂 PRD 模块 10「附原型链接：待补」" .-> RBP["PRD 随评审"]
 ```
 

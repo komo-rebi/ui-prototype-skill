@@ -4,6 +4,12 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.8（2026-12-16）
+- **新增流程「状态派生」（基础原型确认后、定稿/高保真之前）**：`wireframe.md` 新增 §6——按 §6.1 六类状态逐页出《状态清单》（数据缺失 / 数据超长 / 加载与失败 / 数量边界 / 校验与受限 / 徽标与反馈；适用画、不适用写理由）→ 画状态派生页 `lofi-<页面>-states.html` + 同名截图（沿用已确认骨架，只换状态不改结构）→ 用户确认；有切片时先取切片 §2 异常边界 + §3 Then，再按六类补全缺项
+- **编排接入**：`workflow.md` Step 6 闸门标注「= 基础原型确认」，Step 7 改为「状态派生 + 低保真定稿」（状态清单 / 状态页 / 定稿 三闸门）；降级表单工序行补 A+ 状态派生，用户已有线框行补「未确认先确认并补 §6」
+- **单工序 / 工序地图**：`SKILL.md` 主流程图、无切片分支、工序地图（新增 A+ 状态派生行）、description（触发词加状态派生 / 空态 / 超长态）同步；新增「状态派生」段
+- 文档：新增 `docs/flow/flow-v2.2.8.md`（本版流程变更图）+ 索引加行 + README 总图 / HTML 快照更新到 v2.2.8；流程本体自 v2.2.4 首次变化；skill 文本指纹 → 5d05c25848f6
+
 ## v2.2.7（2026-12-16）
 - **GitHub Actions 启用**：`docs/ci/check.yml` 移入 `.github/workflows/check.yml`，push main / PR / 手动触发自动跑 `node bin/cli.mjs check`（补「没人手动跑 check」的缺口）。先决：gh token 加 `workflow` scope（设备码授权 `https://github.com/login/device`）
 - **本地 pre-push hook**：`.githooks/pre-push`（`git config core.hooksPath .githooks`，本仓库已配）—— `git push` 前自动跑 `check`，失败阻止推送；与 CI 并存

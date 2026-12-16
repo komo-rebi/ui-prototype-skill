@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ui-prototype 工作流程图 · 当前快照 v2.2.7</title>
+<title>ui-prototype 工作流程图 · 当前快照 v2.2.8</title>
 <style>
   :root {
     --bg: #f7f8fa; --card: #ffffff; --line: #e3e6ec; --line-strong: #c9ced8;
@@ -28,6 +28,7 @@
   .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   h3 { font-size: 14px; margin: 0 0 8px; }
   .sub { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
   ul.tight { margin: 6px 0 0; padding-left: 18px; }
@@ -76,7 +77,7 @@
   pre { margin: 6px 0 0; background: var(--gray-soft); padding: 12px 14px; border-radius: 8px; font-size: 12.5px; overflow-x: auto; }
   footer { margin-top: 40px; color: var(--muted); font-size: 12.5px; }
   footer a { color: var(--accent); text-decoration: none; }
-  @media (max-width: 900px) { .cols-3, .cols-4, .two { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .cols-3, .cols-4, .cols-5, .two { grid-template-columns: 1fr; } }
   @media print {
     body { background: #fff; } .wrap { padding: 0; }
     .step .body, .node, .chain .c, table, .card { break-inside: avoid; }
@@ -89,8 +90,8 @@
 
 <header>
   <h1>ui-prototype 工作流程图</h1>
-  <p><span class="pill accent">当前快照 v2.2.7</span><span class="pill">2026-12-16</span><span class="pill">流程本体同 v2.2.4</span><span class="pill">基线 v2.2.3</span></p>
-  <p>自包含 HTML 版（无外链、可打印）。流程图留存与增量索引见 <a href="./README.md">docs/flow/README.md</a>；细枝末节文字版见 <a href="./flow-v2.2.3.md">flow-v2.2.3.md</a>（基线）与 <a href="./flow-v2.2.4.md">flow-v2.2.4.md</a>（增量）；v2.2.5 / v2.2.6 / v2.2.7 流程本体无变化（v2.2.6 加固留存机制：文本指纹锁 + HTML 版本断言；v2.2.7 接通自动预检：GitHub Actions 自动 check + 本地 pre-push hook）。</p>
+  <p><span class="pill accent">当前快照 v2.2.8</span><span class="pill">2026-12-16</span><span class="pill">v2.2.8 新增状态派生</span><span class="pill">基线 v2.2.3</span></p>
+  <p>自包含 HTML 版（无外链、可打印）。流程图留存与增量索引见 <a href="./README.md">docs/flow/README.md</a>；细枝末节文字版见 <a href="./flow-v2.2.3.md">flow-v2.2.3.md</a>（基线）、<a href="./flow-v2.2.4.md">flow-v2.2.4.md</a>（细节对齐）与 <a href="./flow-v2.2.8.md">flow-v2.2.8.md</a>（本版：新增状态派生）；v2.2.5 / v2.2.6 / v2.2.7 流程本体无变化（v2.2.6 加固留存机制：文本指纹锁 + HTML 版本断言；v2.2.7 接通自动预检：GitHub Actions 自动 check + 本地 pre-push hook）。</p>
 </header>
 
 <section>
@@ -114,7 +115,7 @@
     <div class="arrow">→</div>
     <div class="node">
       <div class="t">未基线 / ≤5 / L1</div>
-      <small>不引导 → <b>单工序模式</b>：PRD 模块 10 页面清单 → A → D → E</small>
+      <small>不引导 → <b>单工序模式</b>：PRD 模块 10 页面清单 → A → A+ 状态派生 → D → E</small>
     </div>
   </div>
 </section>
@@ -168,13 +169,15 @@
         <h4>Step 6 用户审核 <span class="gate user">用户确认</span></h4>
         <p>交付：线框文件清单 + 截图 + 《低保真核对报告》+ 分级待确认要点</p>
         <p>意见结构化收集（片号 / 位置 / 意见 / 处置）→ 统一改动 → 受影响项复验</p>
-        <div class="loop">闸门：用户认可改动结果</div>
+        <div class="loop">闸门：用户认可改动结果（= 基础原型确认，状态派生前提）</div>
       </div></div>
     <div class="step"><div class="num"><span>7</span></div>
       <div class="body">
-        <h4>Step 7 低保真定稿 <span class="gate user">用户确认</span></h4>
-        <p>锁定线框版本；口径变更 → 回灌 <code>list-ux-rules.md</code> 或对应切片（防静默漂移），变更记录进 <code>reports/</code></p>
-        <div class="loop">闸门：用户确认定稿</div>
+        <h4>Step 7 状态派生 + 低保真定稿 <span class="gate user">用户确认</span></h4>
+        <p>前提：Step 6 基础原型经用户确认（未确认不派生）。资产：<code>wireframe.md</code> §6（状态清单 + 状态派生页）</p>
+        <p>① 逐页出《状态清单》（六类：数据缺失 / 数据超长 / 加载与失败 / 数量边界 / 校验与受限 / 徽标与反馈；适用画、不适用写理由）→ ② 画状态派生页 <code>lofi-页面-states.html</code> + 同名截图（沿用已确认骨架，只换状态不改结构）</p>
+        <p>③ 锁定线框版本（含状态页）；口径变更 → 回灌 <code>list-ux-rules.md</code> 或对应切片（防静默漂移），变更记录进 <code>reports/</code></p>
+        <div class="loop">闸门：状态清单 / 状态页经用户确认 → 用户确认定稿</div>
       </div></div>
     <div class="step"><div class="num"><span>8</span></div>
       <div class="body">
@@ -200,6 +203,8 @@
     <div class="c gate"><b>闸门二 · 结构×规范对照表</b><small>wireframe.md §1</small><small>两层基准：项目规范优先 + list-ux-rules 始终适用</small><small>结构块 | 规范条款 | 规范补全项</small><small><b>出齐前不写一行 HTML</b></small></div>
     <div class="arrow">→</div>
     <div class="c"><b>A 低保真线框</b><small>wireframe.md</small><small>灰度 HTML + 标注编号 + 截图</small></div>
+    <div class="arrow">→</div>
+    <div class="c gate"><b>A+ 状态派生</b><small>wireframe.md §6 · 基础原型确认后</small><small>状态清单 + lofi-页面-states.html</small></div>
     <div class="arrow">→</div>
     <div class="c"><b>D 高保真</b><small>SKILL.md 五层地图</small></div>
     <div class="arrow">→</div>
@@ -230,8 +235,9 @@
 
 <section>
   <h2>四、工序地图（单工序直接触发）</h2>
-  <div class="grid cols-4">
+  <div class="grid cols-5">
     <div class="node"><div class="t">A 低保真线框</div><small>wireframe.md · 灰度 HTML + 规范条款标注 + 截图</small></div>
+    <div class="node"><div class="t">A+ 状态派生</div><small>wireframe.md §6 · 状态清单 + lofi-页面-states.html</small></div>
     <div class="node"><div class="t">C 规则验收</div><small>spec-acceptance.md §2-§4 · 《规则符合性验收报告》逐条 Pass/Fail</small></div>
     <div class="node"><div class="t">D 高保真实现</div><small>SKILL.md §〇-§七 · 原型工程</small></div>
     <div class="node"><div class="t">E UI 验收</div><small>acceptance.md · 《UI 验收报告》功能/几何/像素</small></div>
@@ -239,12 +245,30 @@
 </section>
 
 <section>
-  <h2>五、落盘结构与常驻条款</h2>
+  <h2>五、状态派生（基础原型确认后 · wireframe.md §6）</h2>
+  <div class="card">
+    <p><b>时机</b>：基础原型经用户确认「结构就这样」之后、定稿 / 高保真之前（编排 Step 7 / 单工序 A+）；<b>基础原型未确认不派生</b>（结构还会变，状态页白画）。</p>
+    <p><b>两段交付</b>：① 《状态清单》按下方六类逐页过（适用画、不适用写理由；未定口径按 <code>readiness.md</code> §三 分 B/C）→ ② 状态派生页 <code>lofi-页面-states.html</code> + 同名截图 <code>screenshots/lofi-页面-states.png</code>（单页内分状态块：状态名 + 触发条件 + 线框表现 + 规范条款标注）。</p>
+    <p class="sub">纪律：只换状态不改结构（要改结构回基础原型重审）；不加新字段 / 新列 / 新按钮；基础原型不重画；高保真与双验收覆盖已确认状态清单。</p>
+  </div>
+  <table style="margin-top:12px">
+    <tr><th>#</th><th>状态类</th><th>至少覆盖</th><th>规范条款</th></tr>
+    <tr><td>1</td><td><b>数据缺失</b></td><td>字段空值 <code>--</code>；关联对象 <code>未绑定</code>；无数据空态（说明 + 主操作）；无结果空态（生效条件 chip + 清空筛选）</td><td>§1 第 1-2 条</td></tr>
+    <tr><td>2</td><td><b>数据超长</b></td><td>名称 / 备注取业务上限 2~3 倍：单行截断 <code>…</code> + hover 全文；多行拒破版；筛选条件 / chip 换行；表格列不被撑爆</td><td>§4.4</td></tr>
+    <tr><td>3</td><td><b>加载与失败</b></td><td>首次骨架屏（行占位）；条件变更 / 翻页局部 loading（保留旧数据）；加载失败错误态 + 重试</td><td>§4.3</td></tr>
+    <tr><td>4</td><td><b>数量边界</b></td><td>0 条 / 1 条 / 满页 / 多页；列数 ≥8 列（列设置）；批量勾选（未选 / 全选 / 半选 / 跨页已选条数）</td><td>§4.2、§4.4、§8</td></tr>
+    <tr><td>5</td><td><b>校验与受限</b></td><td>必填缺失 / 校验失败：逐字段红字 + 定位首个错误 + 已填不清空；置灰 + 悬浮原因全文；请求中 loading 禁用</td><td>§5、§6.3、§6.4</td></tr>
+    <tr><td>6</td><td><b>徽标与反馈</b></td><td>处理中 ⟳；待执行 ⏰09:00；普通二次确认；危险逐字确认；成功提示（动作 + 对象 + 结果）；部分成功（成功 n / 失败 m）</td><td>§4.6、§6.1、§10.2、§10.3</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>六、落盘结构与常驻条款</h2>
   <div class="two">
     <div>
       <h3>编排模式落盘（orchestration.md §二）</h3>
       <pre>原型工作区/&lt;项目名&gt;/
-├── lofi/          # 低保真线框，命名 lofi-&lt;页面名&gt;.html
+├── lofi/          # 低保真线框 lofi-&lt;页面名&gt;.html + 状态派生页 lofi-&lt;页面名&gt;-states.html
 ├── screenshots/   # 渲染截图，与 HTML 同名 .png（wireframe.md §5.1）
 ├── reports/       # 就绪判定报告 / 待办清单 / 核对报告
 └── hifi/          # 高保真工程（Step 8 初始化）</pre>
@@ -261,7 +285,7 @@
 </section>
 
 <footer>
-  <p>权威文件：<a href="../../skills/ui-prototype/SKILL.md">skills/ui-prototype/SKILL.md</a> · <a href="../../skills/ui-prototype/references/workflow.md">references/workflow.md</a> · <a href="./flow-v2.2.3.md">flow-v2.2.3.md</a>（基线） · <a href="./flow-v2.2.4.md">flow-v2.2.4.md</a>（增量） · 索引 <a href="./README.md">docs/flow/README.md</a></p>
+  <p>权威文件：<a href="../../skills/ui-prototype/SKILL.md">skills/ui-prototype/SKILL.md</a> · <a href="../../skills/ui-prototype/references/workflow.md">references/workflow.md</a> · <a href="./flow-v2.2.3.md">flow-v2.2.3.md</a>（基线） · <a href="./flow-v2.2.4.md">flow-v2.2.4.md</a>（细节对齐） · <a href="./flow-v2.2.8.md">flow-v2.2.8.md</a>（新增状态派生） · 索引 <a href="./README.md">docs/flow/README.md</a></p>
   <p>本图随每版发版更新（<code>docs/flow/flow-current.html</code>）；已发布快照只读不改。</p>
 </footer>
 
