@@ -61,7 +61,7 @@ flowchart TD
 - 细枝末节版（每步闸门 / 产物 / 条款锚点 + 本版增量）：[`docs/flow/`](docs/flow/README.md)（索引：版本 / 日期 / 一句话增量 / 快照）
 - 可视化增强版（HTML，自包含可打印）：[`docs/flow/flow-current.html`](docs/flow/flow-current.html)
 
-发版规则：**每个版本必有一份 `docs/flow/flow-v<版本>.md` 快照**（流程没变就写一行沿用），索引顶部加一行，`check` 会断言：索引↔CHANGELOG↔package.json↔README‌ 版本一致；起点起每版必有快照；HTML 版含「当前快照 v<版本>」；**skill 文本指纹锁**（最新快照元信息记 `skill 文本指纹`，磁盘指纹≠记录 → 改了 skill 没升版/没写快照直接失败，当前值跑 `node bin/cli.mjs fingerprint`）。CI（GitHub Actions）文件已备在 `docs/ci/check.yml`（push / PR 自动跑 `check`），**待启用**：本机 gh token 缺 `workflow` scope，跑一次 `gh auth refresh -s workflow` 后把文件移到 `.github/workflows/check.yml` 并提交即可。历史起点 = v2.2.3（更早不回填）。
+发版规则：**每个版本必有一份 `docs/flow/flow-v<版本>.md` 快照**（流程没变就写一行沿用），索引顶部加一行，`check` 会断言：索引↔CHANGELOG↔package.json↔README‌ 版本一致；起点起每版必有快照；HTML 版含「当前快照 v<版本>」；**skill 文本指纹锁**（最新快照元信息记 `skill 文本指纹`，磁盘指纹≠记录 → 改了 skill 没升版/没写快照直接失败，当前值跑 `node bin/cli.mjs fingerprint`）。CI（GitHub Actions）文件已备在 `docs/ci/check.yml`（push / PR 自动跑 `check`），**待启用**：本机 gh token 缺 `workflow` scope，跑一次 `gh auth refresh -s workflow` 后把文件移到 `.github/workflows/check.yml` 并提交即可。在 CI 启用前，本机用 `.githooks/pre-push`（`git config core.hooksPath .githooks`）在 `git push` 前自动跑 check。历史起点 = v2.2.3（更早不回填）。
 
 
 ## 快速开始（三通道安装，按普适度排序）

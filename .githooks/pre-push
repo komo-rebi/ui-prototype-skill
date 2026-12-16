@@ -1,0 +1,5 @@
+#!/bin/sh
+# 推送前自动预检：走 git push 时先跑 check（版本一致 / 镜像一致 / 流程图快照 / 文本指纹锁）
+# 启用（每台克隆一次）：git config core.hooksPath .githooks
+# 说明：这是 GitHub Actions（docs/ci/check.yml，待启用）之前在本地的兜底；两者可并存
+node bin/cli.mjs check || { echo "❌ pre-push 预检失败，已阻止推送"; exit 1; }

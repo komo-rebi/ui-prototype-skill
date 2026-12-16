@@ -36,6 +36,7 @@
    - `flow-current.html` 存在且含「当前快照 v<最新版本>」；
    - **文本指纹锁**：最新版本快照元信息表里的指纹 = 磁盘上 `skills/ui-prototype/`（除 CHANGELOG.md）的当前指纹；不等 → 说明改了 skill 没升版/没写新快照。
 5. push 后 GitHub Actions 自动再跑一遍 check，红叉即在远端拦下（workflow 文件备在 `docs/ci/check.yml`，**待启用**：`gh auth refresh -s workflow` 后移到 `.github/workflows/check.yml`）。
+6. 本地兜底：`.githooks/pre-push`（每台克隆一次 `git config core.hooksPath .githooks`，本仓库已配）—— `git push` 前自动跑 `check`，失败直接拦下；与 CI 可并存。
 
 > 「细枝末节都算」所以不用再判断「这版算不算流程变更」：**每版都要有快照**，没变就写一行沿用。
 > 指纹只算 skill 运行文本（不含 `CHANGELOG.md`）：本轮只改工具/文档而不动 skill 文本时，指纹不变、无需改旧快照。
