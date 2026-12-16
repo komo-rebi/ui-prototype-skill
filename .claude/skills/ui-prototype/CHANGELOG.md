@@ -4,6 +4,12 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.9（2026-12-16）
+- **状态派生补设计原则「按需查看，不平铺」**：`wireframe.md` §6 新增原则块——《状态清单》一行一条（不铺开触发条件 / 条款，用户点名再展开）；状态派生页改「状态入口切换」，一次只显示当前选中的一个状态（默认正常态 / 首个适用），不并排或纵向堆叠所有状态；截图记默认视图（含状态入口），用户点名状态再补截并加状态后缀（`-empty` / `-overlong`）
+- `list-ux-rules.md` §1 新增第 6 条「按需呈现（渐进披露）」：默认只展示当前焦点信息，说明 / 原因 / 全文走 hover 或点击展开，不同时把多种状态摊在一屏
+- `workflow.md` Step 7 动作、`SKILL.md` 状态派生段同步按需口径
+- 文档：新增 `docs/flow/flow-v2.2.9.md` + 索引加行 + README / HTML 标注 v2.2.9；流程本体无变化；指纹 → 2e642435eeba
+
 ## v2.2.8（2026-12-16）
 - **新增流程「状态派生」（基础原型确认后、定稿/高保真之前）**：`wireframe.md` 新增 §6——按 §6.1 六类状态逐页出《状态清单》（数据缺失 / 数据超长 / 加载与失败 / 数量边界 / 校验与受限 / 徽标与反馈；适用画、不适用写理由）→ 画状态派生页 `lofi-<页面>-states.html` + 同名截图（沿用已确认骨架，只换状态不改结构）→ 用户确认；有切片时先取切片 §2 异常边界 + §3 Then，再按六类补全缺项
 - **编排接入**：`workflow.md` Step 6 闸门标注「= 基础原型确认」，Step 7 改为「状态派生 + 低保真定稿」（状态清单 / 状态页 / 定稿 三闸门）；降级表单工序行补 A+ 状态派生，用户已有线框行补「未确认先确认并补 §6」

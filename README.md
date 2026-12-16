@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.8**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，本版增量见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)）
+**当前流程图快照：v2.2.9**（流程本体变化：v2.2.8 新增「状态派生」——基础原型确认后按 `wireframe.md` §6 逐页派生六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 流程本体无变化，补规则口径「按需查看，不平铺」（清单一行一条、状态页状态入口切换一次一个状态）· `list-ux-rules.md` §1 第 6 条；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.9.md`](docs/flow/flow-v2.2.9.md)）
 
 ```mermaid
 flowchart TD
@@ -24,7 +24,7 @@ flowchart TD
     S4["Step 4 派发低保真（orchestration.md §三 + wireframe.md）<br/>主 agent 先产公共资产包 → subagent ≤4 → 回收机械检查<br/>交付：lofi-页面.html + 同名 .png（screenshots/）+ 待确认要点"]
     S5["Step 5 汇总核对（orchestration.md §四）<br/>逐片×验证点 · §4.2 核对结果处置分级<br/>产物：《低保真核对报告》"]
     S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 分级待确认要点<br/>闸门：用户认可改动 = 基础原型确认（状态派生前提）"]
-    S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>逐页出《状态清单》六类 → 画 lofi-页面-states.html（只换状态不改结构）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
+    S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>逐页出《状态清单》一行一条 → 状态派生页 lofi-页面-states.html（状态入口切换，一次一个状态，不平铺）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
     S8["Step 8 高保真 + 双验收<br/>五层地图 + page-templates + linear-tokens + tokens-mother.js<br/>C spec-acceptance §2-4 + E acceptance.md 双 PASS → 交付"]
   end
 
