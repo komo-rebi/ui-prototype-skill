@@ -72,6 +72,24 @@ async () => {
 }
 ```
 
+## 6. 动态数据相对断言（不写死行数）
+
+```js
+// 两测法：先取全集行数（清筛选态），再筛选后取残集；断关系不断绝对数
+async () => {
+  const sel = 'tbody tr.ant-table-row'
+  const total = document.querySelectorAll(sel).length
+  // 触发筛选（点击筛选控件/输入关键字，按页面实际操作改）后等渲染
+  // filterTrigger()
+  await new Promise(r => setTimeout(r, 600))
+  const filtered = [...document.querySelectorAll(sel)].filter(r => r.offsetParent).length
+  // 相对断言：过滤后行数 < 全集，且不为 0（除非预期空态）
+  return { total, filtered, pass: filtered > 0 && filtered < total }
+}
+```
+
+> 断言写关系（交集 ≤ 全集、筛选后 < 筛选前、chip 存在与否），禁写死「=7 行」类绝对数；确需写死先跑探针实测，并在断言旁注明实测时间。
+
 ## 注意
 
 - 同 document hash 导航**不触发 reload**——改代码后必须显式 `navigate_page reload` 再断言

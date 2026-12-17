@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.11**（流程本体变化：v2.2.11 新增「交互实体清单」闸门——PRD 模块 10《交互实体清单》（页面/弹窗/提示层/侧滑抽屉）作为低保真硬输入与销项表，Step 0 建底表、Step 1 校验、Step 3 分派、Step 4 逐实体画、Step 5 先销项 0 漏、Step 7 按实体派生，单工序画前新增闸门（`wireframe.md` §0.6）；v2.2.8 新增「状态派生」——六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 补按需查看、不平铺；v2.2.10 冻结列口径改硬 + CI 升级；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.11.md`](docs/flow/flow-v2.2.11.md)）
+**当前流程图快照：v2.2.12**（流程本体变化：v2.2.12 新增「细节形态拍板卡」闸门——筛选字段清单/控件类型/文案措辞/默认值四类产品决策原文未明确必列拍板卡交用户（`readiness.md` §三，优先于 A），Step 3 产物与闸门接入、未答复项不进 Step 4，单工序随框架确认同轮交（`wireframe.md` §0.5）；v2.2.11 新增「交互实体清单」闸门——PRD 模块 10《交互实体清单》（页面/弹窗/提示层/侧滑抽屉）作为低保真硬输入与销项表，Step 0 建底表、Step 1 校验、Step 3 分派、Step 4 逐实体画、Step 5 先销项 0 漏、Step 7 按实体派生，单工序画前新增闸门（`wireframe.md` §0.6）；v2.2.8 新增「状态派生」——六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 补按需查看、不平铺；v2.2.10 冻结列口径改硬 + CI 升级；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.12.md`](docs/flow/flow-v2.2.12.md)）)
 
 ```mermaid
 flowchart TD

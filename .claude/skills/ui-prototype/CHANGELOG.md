@@ -4,6 +4,14 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.12（2026-12-17）
+- **新增「细节形态拍板卡」闸门（防 AI 越权定稿产品决策细节）**：`readiness.md` §三新增拍板卡条（优先于 A）——筛选字段清单/控件类型/用户可见文案措辞/默认值四类是产品决策，规范条款只约束形态与行为，原文未明确的一律列拍板卡（项目\|推荐\|备选\|依据）交用户，不得按 A 自主定稿，未答复画占位标〈待拍板〉（实案：筛选区 3 项+下拉框+技术词 placeholder AI 自主定稿 → 口径不符四载体全返工）
+- **编排接入**：`workflow.md` Step 3 产物加《细节形态拍板卡》+ 闸门加「拍板卡逐项有结论，未答复项不进 Step 4」；`orchestration.md` §3.2 任务书禁止事项加⑦；单工序 `wireframe.md` §0.5 加第 4 项（拍板卡随框架确认同轮交）
+- **用户可见文案禁技术词**：`list-ux-rules.md` §10.1 明确黑名单（匹配方式/索引/ID 结构/协议名/接口字段名）；`spec-acceptance.md` §3 验收红线加对应 Fail 项
+- **口径变更扫非画布区 + 废止词表**：`wireframe.md` §3 加第 5 条——同步检查必须含图例/角标/版本说明头/页脚注释，旧口径关键词登记 `reports/deprecated-words.md` 供终扫 grep（实案：图例 10 残留已废止「列设置」说明）
+- **动态数据相对断言**：`acceptance.md` §2 禁写死绝对行数（实案：写死 00773=7 行被前置用例改数据后随机挂）；`accept-snippets.md` 新增 §6 相对断言两测法片段
+- 文档：新增 `docs/flow/flow-v2.2.12.md` + 索引加行 + README / HTML 标注 v2.2.12；流程本体变化：Step 3 产物与闸门扩展（拍板卡）；指纹 → 4f7a7642eda3
+
 ## v2.2.11（2026-12-16）
 - **新增「交互实体清单」闸门（防弹窗/提示层/抽屉漏画）**：PRD 模块 10 的《交互实体清单》（编号 / 类型 / 名称 / 触发入口 / 原型文件 / 状态）成为低保真硬输入与销项表——四类实体：页面 / 弹窗 / 提示层 / 侧滑抽屉。`wireframe.md` 新增 §0.6：无表/漏列先回上游补表不猜；逐行落到 `文件#画布N`；弹窗需含标题/内容/底栏禁用可用态/关闭入口，多步弹窗按步骤画；「标注里提到编号」不算已画；「无原型+原因」原因须经用户确认
 - **结构与交付按实体**：`wireframe.md` §1 按实体各出结构清单；§5.1 三件套 → 四件套（新增《交互实体销项表》，模板 `templates/entity-checklist-template.md`）；§6 状态派生按实体逐行（弹窗/抽屉特殊态不得跳过）
