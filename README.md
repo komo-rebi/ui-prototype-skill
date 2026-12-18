@@ -6,7 +6,7 @@ UI 原型设计指导 skill 的开发仓。主流程：用户提供需求分片�
 
 ## 工作流程图
 
-**当前流程图快照：v2.2.12**（流程本体变化：v2.2.12 新增「细节形态拍板卡」闸门——筛选字段清单/控件类型/文案措辞/默认值四类产品决策原文未明确必列拍板卡交用户（`readiness.md` §三，优先于 A），Step 3 产物与闸门接入、未答复项不进 Step 4，单工序随框架确认同轮交（`wireframe.md` §0.5）；v2.2.11 新增「交互实体清单」闸门——PRD 模块 10《交互实体清单》（页面/弹窗/提示层/侧滑抽屉）作为低保真硬输入与销项表，Step 0 建底表、Step 1 校验、Step 3 分派、Step 4 逐实体画、Step 5 先销项 0 漏、Step 7 按实体派生，单工序画前新增闸门（`wireframe.md` §0.6）；v2.2.8 新增「状态派生」——六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 补按需查看、不平铺；v2.2.10 冻结列口径改硬 + CI 升级；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.12.md`](docs/flow/flow-v2.2.12.md)）)
+**当前流程图快照：v2.2.13**（流程本体变化：v2.2.13 新增高保真验收三道闸——①低保真逐标注 diff：画布每个标注/控件在高保真 DOM 找到实体落点，缺一不算完成（`templates/hifi-annotation-checklist-template.md` 销项）②交互断言：每个可点元素逐个点击断言真实效果，`msg.success()` 假实现 = 缺陷（`acceptance.md` §2 规程 + `accept-snippets.md` §7 download 断言）③口径落点三选一：每条 BR/字段口径归属控件/页面提示/结果呈现，三处没承载 = 遗漏；v2.2.12 新增「细节形态拍板卡」闸门——筛选字段清单/控件类型/文案措辞/默认值四类产品决策原文未明确必列拍板卡交用户（`readiness.md` §三，优先于 A），Step 3 产物与闸门接入、未答复项不进 Step 4，单工序随框架确认同轮交（`wireframe.md` §0.5）；v2.2.11 新增「交互实体清单」闸门——PRD 模块 10《交互实体清单》（页面/弹窗/提示层/侧滑抽屉）作为低保真硬输入与销项表，Step 0 建底表、Step 1 校验、Step 3 分派、Step 4 逐实体画、Step 5 先销项 0 漏、Step 7 按实体派生，单工序画前新增闸门（`wireframe.md` §0.6）；v2.2.8 新增「状态派生」——六类状态页（编排 Step 7 / 单工序 A+）；v2.2.9 补按需查看、不平铺；v2.2.10 冻结列口径改硬 + CI 升级；其余同 v2.2.4 的 8 处细节对齐；基线图见 [`docs/flow/flow-v2.2.3.md`](docs/flow/flow-v2.2.3.md) §2.1，状态派生图见 [`docs/flow/flow-v2.2.8.md`](docs/flow/flow-v2.2.8.md)，本版增量见 [`docs/flow/flow-v2.2.13.md`](docs/flow/flow-v2.2.13.md)）)
 
 ```mermaid
 flowchart TD
@@ -25,7 +25,7 @@ flowchart TD
     S5["Step 5 汇总核对（orchestration.md §四）<br/>先逐行销项《交互实体销项表》0 漏，再逐片×验证点 · §4.2 处置分级<br/>产物：《低保真核对报告》"]
     S6["Step 6 用户审核<br/>交付：线框清单 + 截图 + 核对报告 + 销项表 + 分级待确认要点<br/>闸门：用户认可改动 = 基础原型确认（状态派生前提）"]
     S7["Step 7 状态派生 + 低保真定稿（wireframe.md §6）<br/>按实体逐行（页面/弹窗/提示层/抽屉）出《状态清单》→ 状态派生页（状态入口切换，一次一个状态，不平铺）→ 用户确认<br/>口径变更 → 回灌 list-ux-rules.md / 切片"]
-    S8["Step 8 高保真 + 双验收<br/>五层地图 + page-templates + linear-tokens + tokens-mother.js<br/>C spec-acceptance §2-4 + E acceptance.md 双 PASS → 交付"]
+    S8["Step 8 高保真 + 双验收<br/>三道闸（v2.2.13）：①低保真逐标注 diff 缺一不算完成<br/>②交互断言 msg.success 假实现=缺陷 ③口径落点三选一<br/>五层地图 + page-templates + linear-tokens + tokens-mother.js<br/>C spec-acceptance §2-4 + E acceptance.md 双 PASS → 交付"]
   end
 
   subgraph SGL["单工序（无切片）— PRD 模块 10《交互实体清单》"]

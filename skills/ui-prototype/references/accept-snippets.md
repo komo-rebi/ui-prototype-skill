@@ -90,6 +90,36 @@ async () => {
 
 > 断言写关系（交集 ≤ 全集、筛选后 < 筛选前、chip 存在与否），禁写死「=7 行」类绝对数；确需写死先跑探针实测，并在断言旁注明实测时间。
 
+## 7. 下载类交互断言（expect_download，验真实文件落地）
+
+> 用法：Python Playwright 直连/接管页面后执行。验证「点击后真的有文件产出」，防 `msg.success('已下载…')` 类假实现存活到用户手里。
+
+```python
+# Python Playwright：点击触发下载，断言真实文件落地（文件名 + 非空 + 可打开）
+with pg.expect_download() as dl_info:
+    page.click('text=下载导入模板')          # 触发下载的可点元素
+d = dl_info.value
+fname = d.suggested_filename                 # ① 文件名符合预期（含扩展名）
+path = d.path()                              # ② 文件真实落地
+assert path and os.path.getsize(path) > 0    # ③ 非空
+# ④ 内容可用：xlsx/csv 用 openpyxl/pandas 打开试读首行，失败 = 缺陷
+```
+
+```js
+// JS 变体（CDP / puppeteer-core 连共享 Chrome）：先开下载行为拦截再点击
+// 事件没触发 = 无文件产出 = 假实现（不管 toast 说了什么）
+await client.send('Browser.setDownloadBehavior', {
+  behavior: 'allow', downloadPath: dlDir, eventsEnabled: true
+})
+const done = new Promise(res => client.on('Browser.downloadProgress', e =>
+  (e.state === 'completed' || e.state === 'canceled') && res(e.state)))
+await page.click('下载按钮选择器')
+const state = await Promise.race([done, new Promise(r => setTimeout(() => r('timeout'), 10000))])
+// 断言：state === 'completed' 且 dlDir 下出现非空文件（fs.readdirSync + getsize）
+```
+
+> 判定红线：点击后只有 toast 文案、无 download 事件/无文件落地 = **假实现 = 缺陷，不是完成**；文件落地了但打不开/空文件 = 缺陷。截图验不了这一类，不许以截图代替点击。
+
 ## 注意
 
 - 同 document hash 导航**不触发 reload**——改代码后必须显式 `navigate_page reload` 再断言

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ui-prototype 工作流程图 · 当前快照 v2.2.12</title>
+<title>ui-prototype 工作流程图 · 当前快照 v2.2.13</title>
 <style>
   :root {
     --bg: #f7f8fa; --card: #ffffff; --line: #e3e6ec; --line-strong: #c9ced8;
@@ -90,7 +90,7 @@
 
 <header>
   <h1>ui-prototype 工作流程图</h1>
-  <p><span class="pill accent">当前快照 v2.2.12</span><span class="pill">2026-12-17</span><span class="pill">流程本体变化：新增细节形态拍板卡闸门</span><span class="pill">基线 v2.2.3</span></p>
+  <p><span class="pill accent">当前快照 v2.2.13</span><span class="pill">2026-12-18</span><span class="pill">流程本体变化：新增高保真验收三道闸</span><span class="pill">基线 v2.2.3</span></p>
   <p>自包含 HTML 版（无外链、可打印）。流程图留存与增量索引见 <a href="./README.md">docs/flow/README.md</a>；细枝末节文字版见 <a href="./flow-v2.2.3.md">flow-v2.2.3.md</a>（基线）、<a href="./flow-v2.2.4.md">flow-v2.2.4.md</a>（细节对齐）、<a href="./flow-v2.2.8.md">flow-v2.2.8.md</a>（新增状态派生）、<a href="./flow-v2.2.9.md">flow-v2.2.9.md</a>（按需查看原则）、<a href="./flow-v2.2.10.md">flow-v2.2.10.md</a>（冻结列口径改硬）与 <a href="./flow-v2.2.11.md">flow-v2.2.11.md</a>（本版：新增交互实体清单闸门）；v2.2.5 / v2.2.6 / v2.2.7 流程本体无变化。</p>
 </header>
 
@@ -183,6 +183,7 @@
       <div class="body">
         <h4>Step 8 高保真 + 双验收 <span class="gate self">主 agent 自检</span></h4>
         <p>资产：五层地图 + <code>page-templates.md</code> + <code>linear-tokens.md</code> + <code>tokens-mother.js</code>；风格档确认（默认 Stripe）→ tokens 落地 → <code>check-style.mjs</code> 拦截</p>
+        <p>三道闸（v2.2.13）：①低保真逐标注 diff——画布每个标注/控件在高保真 DOM 找到实体落点，缺一不算完成（<code>templates/hifi-annotation-checklist-template.md</code> 销项，禁止凭理解重写降级成文字）②交互断言——每个可点元素逐个点击断言真实效果，<code>msg.success()</code> 假实现 = 缺陷（<code>acceptance.md</code> §2 规程 + <code>accept-snippets.md</code> §7 download 断言）③口径落点三选一——每条 BR/字段口径归属：控件/页面提示/结果呈现，三处没承载 = 遗漏</p>
         <p>双验收：C <code>spec-acceptance.md</code> §2-4 + E <code>acceptance.md</code> 跑全量切片 TC</p>
         <div class="loop">闸门：C + E 双 PASS → 交付</div>
       </div></div>

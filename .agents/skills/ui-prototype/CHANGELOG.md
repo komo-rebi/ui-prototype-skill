@@ -4,6 +4,13 @@
 > 全局安装版（部署产物）：`~/.pi/agent/skills/ui-prototype/`
 > 发版流程：改 skills/ui-prototype/（唯一编辑点）→ 写本版流程图快照 `docs/flow/flow-<版本>.md`（元信息表填 `skill 文本指纹`，值跑 `node bin/cli.mjs fingerprint`）+ 索引 `docs/flow/README.md` 顶部加一行 + README 流程图版本标注 + `flow-current.html` 标胶囊（check 断言，漏写必失败）→ `node bin/cli.mjs mirror`（镜像到 .agents/；.claude 是它的 junction）→ `node bin/cli.mjs check`（含镜像一致性 + 文本指纹锁，**必须先镜像才能过**）→ `push` + `git tag v<版本>`（本地 `.githooks/pre-push` 与 GitHub Actions `.github/workflows/check.yml` 自动再跑 check）→ pi 新会话实测 → 满意收工 / `rollback`
 
+## v2.2.13（2026-12-18）
+- **新增高保真验收三道闸（2026-12-18 PersonaOps PRD-2026-003 评审事故后固化）**：4 个评审问题同源——高保真阶段验收手段全是静态的（build/console/截图/零溢出），假实现可存活到用户手里、画布控件可被「凭理解重写」降级、PRD 口径可三处都未承载（实案：「下载导入模板」按钮只 `msgApi.success('已下载…')` 无真实下载；范围筛选/空闲层实时计数/预估条三个画布控件被降级成一段 Alert；模板 10 列与 BR-311 勾选顺序白纸黑字写在 PRD 里原型没承载）
+- **① 低保真逐标注 diff（正向闸门）**：SKILL.md Step 8 定义——画布每个标注/控件在高保真 DOM 中找到实体落点，**缺一不算完成**，禁止「凭理解重写」把控件降级成文字说明；新模板 `templates/hifi-annotation-checklist-template.md`（画布标注 → 高保真 DOM 落点 → Pass/Fail 销项表，含口径核验栏）
+- **② 交互断言（Step-5 最小验收新增）**：每个可点元素逐个点击断言真实效果——下载类监听 download 事件确认真实文件落地（文件名 + 可被 Excel 打开）、弹窗类断言 DOM 出现、提示类断言文案；**`msg.success()` 假实现 = 缺陷，不是完成**；截图是静态手段验不了交互，不许以截图代替点击；`acceptance.md` §2 新增交互断言操作规程（可点元素销项清单 / 四类真实效果判定 / 假实现判定标准，V1 → V1.2）；`accept-snippets.md` 新增 §7 下载断言模板（Python Playwright `expect_download` + CDP `setDownloadBehavior` 变体）
+- **③ 口径落点三选一（反方向闸门）**：原型覆盖到的每条 BR / 字段口径必须有明确归属——做成控件 / 做成页面提示 / 留给结果呈现，三选一写进交付说明；口径在 PRD 里存在但三处都没承载 = 遗漏（模板 10 列、BR-311 勾选顺序两案）；SKILL.md 最小验收清单新增两条，与新模板口径核验栏同源
+- 文档：新增 `docs/flow/flow-v2.2.13.md` + 索引加行 + README / HTML 标注 v2.2.13；流程本体变化：Step 8 双验收定义扩展为三道闸；指纹 → 492ec76f97be
+
 ## v2.2.12（2026-12-17）
 - **新增「细节形态拍板卡」闸门（防 AI 越权定稿产品决策细节）**：`readiness.md` §三新增拍板卡条（优先于 A）——筛选字段清单/控件类型/用户可见文案措辞/默认值四类是产品决策，规范条款只约束形态与行为，原文未明确的一律列拍板卡（项目\|推荐\|备选\|依据）交用户，不得按 A 自主定稿，未答复画占位标〈待拍板〉（实案：筛选区 3 项+下拉框+技术词 placeholder AI 自主定稿 → 口径不符四载体全返工）
 - **编排接入**：`workflow.md` Step 3 产物加《细节形态拍板卡》+ 闸门加「拍板卡逐项有结论，未答复项不进 Step 4」；`orchestration.md` §3.2 任务书禁止事项加⑦；单工序 `wireframe.md` §0.5 加第 4 项（拍板卡随框架确认同轮交）
